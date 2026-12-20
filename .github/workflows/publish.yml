@@ -391,7 +391,15 @@ jobs:
       - name: Authenticate
         id: auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      # A published version is left out: the first version of the crate is published by hand, before
+      # its trusted publisher can be set up on crates.io
       - name: Publish crate
-        run: cargo publish --locked -p ensyntax
+        run: |
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "ensyntax") | .version')"
+          if curl -sf "https://index.crates.io/en/sy/ensyntax" | grep -qF "\"vers\":\"$version\""; then
+            echo "ensyntax $version is already on crates.io"
+          else
+            cargo publish --locked -p ensyntax
+          fi
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
