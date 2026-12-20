@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use enSyntax in research or software, please cite it."
+title: "enSyntax, a fast dependency parser for English"
+type: software
+authors:
+  - family-names: Shkarin
+    given-names: Sergey
+    email: kouki.sergey@gmail.com
+repository-code: "https://github.com/SergeyShk/enSyntax"
+url: "https://github.com/SergeyShk/enSyntax/tree/master/docs"
+license: MIT
+keywords:
+  - english
+  - nlp
+  - syntax
+  - dependency parsing
+  - universal dependencies
+  - rust
+abstract: "enSyntax is a dependency parser of English with a Rust core and a Python API: for every word of a sentence it finds the head and the Universal Dependencies relation. Work in progress."

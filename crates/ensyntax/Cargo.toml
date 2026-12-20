@@ -1,0 +1,17 @@
+[package]
+name = "ensyntax"
+description = "Fast English dependency parser: heads and Universal Dependencies relations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage = "https://sergeyshk.github.io/enSyntax/"
+readme = "README.md"
+keywords = ["syntax", "parser", "dependency-parsing", "english", "nlp"]
+categories = ["text-processing"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
