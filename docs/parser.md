@@ -204,8 +204,8 @@ Parsing runs without the GIL.
 | :-------- | :--- | :------ | :---------- |
 | `words` | `Iterable[str]` | - | The word forms |
 | `upos` | `Iterable[str]` | - | The UD parts of speech |
-| `feats` | `Iterable[str \| Mapping[str, str] \| None]` | - | The UD features of every word |
-| `lemmas` | `Iterable[str \| None]` / `None` | `None` | The lemmas of the words; no lemmas by default |
+| `feats` | <code>Iterable[str &#124; Mapping[str, str] &#124; None]</code> | - | The UD features of every word |
+| `lemmas` | <code>Iterable[str &#124; None]</code> / `None` | `None` | The lemmas of the words; no lemmas by default |
 | `probs` | `bool` | `False` | Add the [probabilities](#probs) of the head and the relation: quadruples instead of pairs |
 
 Exceptions:
@@ -235,7 +235,7 @@ Exceptions:
     [(2, 'nsubj'), (0, 'root'), (4, 'det'), (2, 'obj')]
     ```
 
-If the text is already split into words, enMorph gives them the lemma and morphology in context: the first analysis of every word is the one its context model chose.
+If the text is already split into words as in UD, with `don't` as `do` and `n't` and `park's` as `park` and `'s`, enMorph gives them the lemma and morphology in context: the first analysis of every word is the one its context model chose. An item that is not a word for enMorph, such as `f/2` or an unsplit `park's`, has no analyses; its part of speech is `X`, as in `annotate`.
 
 === "Code"
 
@@ -243,8 +243,14 @@ If the text is already split into words, enMorph gives them the lemma and morpho
     from enmorph import Analyzer
 
     words = ["The", "children", "play", "in", "the", "park", "."]
-    best = [analyses[0] for analyses in Analyzer().analyze_sentence(words)]
-    parser.parse(words, [a.pos for a in best], [a.feats for a in best], [a.lemma for a in best])
+    tags = [
+        (analyses[0].pos, analyses[0].feats, analyses[0].lemma)
+        if analyses
+        else ("X", None, word.lower())
+        for word, analyses in zip(words, Analyzer().analyze_sentence(words))
+    ]
+    upos, feats, lemmas = zip(*tags)
+    parser.parse(words, upos, feats, lemmas)
     ```
 
 === "Result"

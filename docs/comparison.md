@@ -1,6 +1,6 @@
 # Comparison
 
-From raw text enSyntax parses more accurately than UDPipe 1 and the spaCy models without a transformer on all four test sets, by 4.0-12.4 LAS points, and than spaCy `en_core_web_trf` by 1.1-5.7 points. A part of the gap to spaCy is the difference of its annotation: on the relations that both annotations have, enSyntax and `en_core_web_trf` are close, from 2.0 points ahead to 0.8 behind. The models of Stanza are more accurate: Stanza ewt, trained on EWT alone, by 1.0-3.3 points, the default one by 3.3-4.9 and Stanza accurate, with a transformer, by 6.8-11.3 (without PUD, which these two have in their training data). At the same time enSyntax parses 30 thousand words per second in one thread together with the enMorph tags - 8-14 % faster than the spaCy models without a transformer, 5.6 times faster than UDPipe 1, 27 times faster than Stanza and 34 times faster than spaCy `en_core_web_trf` - loads in 0.04 s and needs 103 MB of memory, 4.6 times less than the smallest spaCy model.
+From raw text enSyntax parses more accurately than UDPipe 1 and the spaCy models without a transformer on all four test sets, by 3.3-12.4 LAS points. spaCy `en_core_web_trf`, with a transformer, is 0.4-4.1 points behind on EWT, GUM and PUD and level on GENTLE, but this gap comes from the difference of its annotation: on the relations that both annotations have, it is 0.7-2.9 points ahead of enSyntax. The models of Stanza are more accurate: Stanza ewt, trained on EWT alone, by 1.0-3.3 points, the default one by 3.3-4.9 and Stanza accurate, with a transformer, by 6.8-11.3 (without PUD, which these two have in their training data). At the same time enSyntax parses 30 thousand words per second in one thread together with the enMorph tags - 8-14 % faster than the spaCy models without a transformer, 5.6 times faster than UDPipe 1, 27 times faster than Stanza and 34 times faster than spaCy `en_core_web_trf` - loads in 0.04 s and needs 103 MB of memory, 4.6 times less than the smallest spaCy model.
 
 ## Quality { #quality }
 
@@ -9,14 +9,14 @@ The gold standard is the test parts of the [UD English EWT](https://github.com/U
 What the models are trained on:
 
 - enSyntax - the training parts of EWT and of the ten genres of GUM with open texts, and it parses in the conventions of EWT;
-- Stanza (the `default` package) and Stanza accurate (`default_accurate`, with the electra-large transformer) - the training parts of EWT and of the whole GUM, and the test part of PUD;
+- Stanza (the `default` package) and Stanza accurate (`default_accurate`, with the electra-large transformer) - the training parts of EWT, of the whole GUM and of GUMReddit, and the test parts of PUD and Pronouns;
 - Stanza ewt (the `ewt` package) - EWT;
 - UDPipe 1 - EWT of UD 2.5;
 - spaCy `en_core_web_sm`, `en_core_web_md`, `en_core_web_lg` and the transformer model `en_core_web_trf` - OntoNotes 5 rather than UD treebanks, in the ClearNLP annotation.
 
 The default models of Stanza have seen the sentences of PUD, so their scores on it, marked with an asterisk, are not a test; the best LAS of the other systems is in bold. GENTLE is new to all systems. UDPipe 2, a web service, and trankit are not compared.
 
-The trees of spaCy are converted into UD before scoring: prepositions, copulas and conjunctions are attached as in UD and the relations are renamed. What its annotation does not mark cannot be restored, so the tables of this section give the lower bound of its quality; [Shared relations](#shared) compare only what both annotations have.
+The trees of spaCy are converted into UD before scoring: prepositions, copulas, conjunctions and clauses side by side are attached as in UD and the relations are renamed. What its annotation does not mark cannot be restored, so the tables of this section give the lower bound of its quality; [Shared relations](#shared) compare only what both annotations have.
 
 ### Raw text { #raw }
 
@@ -25,16 +25,16 @@ Every system splits the text into sentences, tokens and words itself, as it work
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
 | enSyntax | 86.89 / 84.42 | 88.46 / 85.87 | 87.05 / 84.57 | 77.99 / 73.27 |
-| spaCy en_core_web_sm | 78.12 / 74.45 | 82.59 / 78.70 | 83.34 / 80.15 | 72.88 / 67.22 |
-| spaCy en_core_web_md | 78.34 / 74.82 | 82.60 / 78.92 | 83.66 / 80.48 | 72.82 / 67.31 |
-| spaCy en_core_web_lg | 78.63 / 75.22 | 82.92 / 79.25 | 83.56 / 80.57 | 72.48 / 67.22 |
-| spaCy en_core_web_trf | 82.29 / 78.77 | 85.69 / 82.26 | 86.38 / 83.40 | 77.55 / 72.21 |
+| spaCy en_core_web_sm | 79.50 / 75.80 | 83.84 / 79.95 | 84.00 / 80.82 | 73.93 / 68.22 |
+| spaCy en_core_web_md | 79.61 / 76.05 | 83.76 / 80.06 | 84.23 / 81.03 | 73.80 / 68.26 |
+| spaCy en_core_web_lg | 80.12 / 76.63 | 84.15 / 80.46 | 84.24 / 81.23 | 73.61 / 68.31 |
+| spaCy en_core_web_trf | 83.93 / 80.33 | 87.04 / 83.62 | 87.12 / 84.13 | 78.71 / 73.32 |
 | Stanza | 89.71 / 87.69 | 91.49 / 89.65 | 92.61 / 91.35\* | 82.29 / 78.13 |
 | Stanza ewt | 89.89 / 87.70 | 89.24 / 86.90 | 89.58 / **87.55** | 79.72 / 75.23 |
 | Stanza accurate | 93.01 / **91.23** | 94.43 / **93.07** | 93.11 / 91.73\* | 87.98 / **84.59** |
 | UDPipe 1 | 79.74 / 76.01 | 77.76 / 73.49 | 82.65 / 78.72 | 68.91 / 63.23 |
 
-An error in the words or sentences carries over to the parse: from the gold words to raw text the systems lose 2.1-3.0 LAS points on EWT, 2.5-4.4 on GENTLE and no more than 1.1 on GUM and PUD. enSyntax loses the most on GENTLE, 4.4 points.
+An error in the words or sentences carries over to the parse: from the gold words to raw text the systems lose 2.1-3.1 LAS points on EWT, 2.5-4.4 on GENTLE and no more than 1.1 on GUM and PUD. enSyntax loses the most on GENTLE, 4.4 points.
 
 ??? note "Words and sentences"
 
@@ -59,10 +59,10 @@ The systems get the gold words and sentences, with `don't` as `do` and `n't`, an
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
 | enSyntax | 89.32 / 86.75 | 89.24 / 86.55 | 87.12 / 84.63 | 82.70 / 77.66 |
-| spaCy en_core_web_sm | 81.47 / 77.43 | 82.96 / 78.81 | 83.57 / 80.30 | 77.05 / 70.13 |
-| spaCy en_core_web_md | 81.63 / 77.78 | 82.90 / 79.02 | 83.79 / 80.55 | 76.80 / 70.13 |
-| spaCy en_core_web_lg | 81.84 / 78.17 | 83.48 / 79.60 | 83.87 / 80.75 | 76.30 / 69.93 |
-| spaCy en_core_web_trf | 85.32 / 81.53 | 86.55 / 82.90 | 86.85 / 83.72 | 82.34 / 75.46 |
+| spaCy en_core_web_sm | 82.98 / 78.89 | 84.24 / 80.10 | 84.29 / 81.02 | 78.29 / 71.31 |
+| spaCy en_core_web_md | 83.03 / 79.13 | 84.11 / 80.22 | 84.40 / 81.14 | 77.96 / 71.23 |
+| spaCy en_core_web_lg | 83.47 / 79.70 | 84.79 / 80.90 | 84.58 / 81.45 | 77.69 / 71.25 |
+| spaCy en_core_web_trf | 87.08 / 83.23 | 87.92 / 84.26 | 87.59 / 84.45 | 83.47 / 76.55 |
 | Stanza | 92.03 / 89.91 | 92.20 / 90.30 | 92.80 / 91.54\* | 85.61 / 81.07 |
 | Stanza ewt | 92.31 / 90.05 | 90.44 / 87.98 | 90.03 / **87.98** | 83.43 / 78.28 |
 | Stanza accurate | 95.26 / **93.40** | 95.22 / **93.82** | 93.23 / 91.84\* | 91.50 / **87.88** |
@@ -70,21 +70,21 @@ The systems get the gold words and sentences, with `don't` as `do` and `n't`, an
 
 ### Shared relations { #shared }
 
-The same parses of the gold words without punctuation, whose heads follow different rules, and without the relations the trees of spaCy do not have: `flat` of names, `list`, `fixed`, `vocative` and a few rare ones, together 1.5-3 % of the words. UAS / LAS, %:
+The same parses of the gold words without punctuation, whose heads follow different rules, and without the relations the trees of spaCy do not have: `flat` of names, `list`, `fixed`, `vocative` and a few rare ones. The words whose head these relations change - the first word of a name or a fixed expression and the words attached to it - are left out too; 81-85 % of the words remain. UAS / LAS, %:
 
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
-| enSyntax | 90.18 / 87.40 | 89.88 / 86.94 | 90.42 / 87.58 | 83.39 / 77.68 |
-| spaCy en_core_web_sm | 85.18 / 80.83 | 86.07 / 81.60 | 88.33 / 84.67 | 79.30 / 71.78 |
-| spaCy en_core_web_md | 85.43 / 81.21 | 85.94 / 81.78 | 88.52 / 84.87 | 79.02 / 71.79 |
-| spaCy en_core_web_lg | 85.74 / 81.72 | 86.56 / 82.44 | 88.70 / 85.18 | 78.65 / 71.70 |
-| spaCy en_core_web_trf | 89.49 / 85.43 | 89.74 / 85.92 | 91.81 / 88.33 | 84.83 / 77.62 |
-| Stanza | 92.68 / 90.37 | 92.76 / 90.68 | 96.27 / 94.85\* | 86.33 / 81.11 |
-| Stanza ewt | 92.91 / 90.55 | 91.50 / 88.85 | 93.50 / **91.18** | 84.09 / 78.28 |
-| Stanza accurate | 95.86 / **93.97** | 95.83 / **94.30** | 96.87 / 95.31\* | 92.18 / **88.06** |
-| UDPipe 1 | 85.82 / 81.63 | 83.50 / 78.69 | 85.58 / 81.13 | 76.86 / 68.97 |
+| enSyntax | 90.54 / 87.82 | 90.29 / 87.36 | 90.81 / 87.98 | 83.73 / 77.97 |
+| spaCy en_core_web_sm | 88.21 / 83.76 | 88.48 / 84.04 | 90.65 / 87.04 | 81.72 / 74.17 |
+| spaCy en_core_web_md | 88.41 / 84.11 | 88.29 / 84.14 | 90.77 / 87.16 | 81.40 / 74.04 |
+| spaCy en_core_web_lg | 88.90 / 84.75 | 88.99 / 84.88 | 91.02 / 87.55 | 81.27 / 74.21 |
+| spaCy en_core_web_trf | 92.66 / 88.54 | 92.22 / 88.48 | 94.26 / 90.84 | 86.78 / 79.53 |
+| Stanza | 93.04 / 90.72 | 93.12 / 91.05 | 96.40 / 94.96\* | 86.99 / 81.76 |
+| Stanza ewt | 93.24 / 90.89 | 91.99 / 89.35 | 93.85 / **91.50** | 84.68 / 78.85 |
+| Stanza accurate | 96.13 / **94.27** | 96.08 / **94.57** | 97.02 / 95.46\* | 92.44 / **88.35** |
+| UDPipe 1 | 86.65 / 82.46 | 84.23 / 79.46 | 86.18 / 81.72 | 77.94 / 70.07 |
 
-Here spaCy `en_core_web_trf` is close to enSyntax: 2.0 LAS points behind on EWT and 1.0 on GUM, level on GENTLE and 0.8 ahead on PUD, and its heads are right more often on PUD and GENTLE. The spaCy models without a transformer are 2.4-6.6 points behind enSyntax.
+Here spaCy `en_core_web_trf` is ahead of enSyntax on all four sets, by 0.7-2.9 LAS points and 1.9-3.5 UAS points, and the spaCy models without a transformer are 0.4-4.1 LAS points behind.
 
 ## Speed { #speed }
 
@@ -104,7 +104,7 @@ Parsing the gold words of EWT test (25,094 words) in one thread without loading;
 
 spaCy gets the words as a ready `Doc`, enSyntax as an anySeg document, and both tag them before parsing. The systems were measured in turn in three rounds, and the table has the fastest one and the shortest loading; the speeds of the rounds of a system differ by no more than 6 %. The computer is an Apple M3 Pro with macOS 26 and other applications running: the 1-minute load average was below 4 before every measurement. Stanza accurate was measured on the first 5,003 words, so its memory does not compare with the others, which got the whole set in one call.
 
-Models with a transformer are slower on EWT, where the sentences are shorter and vary more in length: on the gold words of PUD spaCy `en_core_web_trf` parses 1,761 words per second and Stanza accurate 256 (the first 5,021 words), while the speed of enSyntax is almost the same, 30,713.
+Models with a transformer are slower on EWT, where the sentences are shorter and vary more in length: on the gold words of PUD, measured apart with the same code, spaCy `en_core_web_trf` parses 1,761 words per second and Stanza accurate 256 (the first 5,021 words), while the speed of enSyntax is almost the same, 30,713.
 
 ## How to reproduce { #reproduce }
 

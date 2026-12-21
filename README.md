@@ -76,14 +76,14 @@ LAS from raw text on the test parts of the UD 2.19 treebanks (official CoNLL 201
 | System | EWT | GUM | PUD | GENTLE | Words/s |
 | :----- | --: | --: | --: | -----: | ------: |
 | enSyntax | 84.42 | 85.87 | 84.57 | 73.27 | **29,717** |
-| spaCy en_core_web_sm | 74.45 | 78.70 | 80.15 | 67.22 | 27,557 |
-| spaCy en_core_web_trf | 78.77 | 82.26 | 83.40 | 72.21 | 866 |
+| spaCy en_core_web_sm | 75.80 | 79.95 | 80.82 | 68.22 | 27,557 |
+| spaCy en_core_web_trf | 80.33 | 83.62 | 84.13 | 73.32 | 866 |
 | Stanza | 87.69 | 89.65 | 91.35\* | 78.13 | 1,083 |
 | Stanza ewt | 87.70 | 86.90 | **87.55** | 75.23 | 1,093 |
 | Stanza accurate | **91.23** | **93.07** | 91.73\* | **84.59** | 127 |
 | UDPipe 1 | 76.01 | 73.49 | 78.72 | 63.23 | 5,317 |
 
-\* PUD is in the training data of these Stanza models. enSyntax is trained on EWT and a part of GUM, Stanza and Stanza accurate also on the rest of GUM, Stanza ewt and UDPipe 1 on EWT. spaCy is trained on another annotation, and its trees are converted into UD, so its scores are a lower bound: on the relations both annotations have, `en_core_web_trf` is close to enSyntax. Speed is measured on the gold words of EWT test, together with the tagging (for enSyntax - by enMorph). The other systems, the metrics and the conditions of the measurement are on the [Comparison](https://github.com/SergeyShk/enSyntax/blob/master/docs/comparison.md) page.
+\* PUD is in the training data of these Stanza models. enSyntax is trained on EWT and a part of GUM, Stanza and Stanza accurate also on the rest of GUM, GUMReddit and Pronouns, Stanza ewt and UDPipe 1 on EWT. spaCy is trained on another annotation, and its trees are converted into UD, so its scores are a lower bound: on the relations both annotations have, `en_core_web_trf` is ahead of enSyntax. Speed is measured on the gold words of EWT test, together with the tagging (for enSyntax - by enMorph). The other systems, the metrics and the conditions of the measurement are on the [Comparison](https://github.com/SergeyShk/enSyntax/blob/master/docs/comparison.md) page.
 
 ## Development
 

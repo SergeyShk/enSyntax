@@ -3,11 +3,11 @@ Trees of the English models of spaCy in the terms of Universal Dependencies
 
 Description:
     The models are trained on OntoNotes in the ClearNLP annotation: a preposition is the head of its
-    noun, `be` the head of its predicate, every conjunct depends on the previous one, and many
-    relations have other names. `convert` rebuilds the prepositional phrases, the copula, the small
-    clauses and the coordination, renames the relations and attaches the punctuation by the rules of
-    UD. What the annotation does not have stays lost: the relations of `MISSING`, such as `flat` of
-    names.
+    noun, `be` the head of its predicate, every conjunct depends on the previous one, the last of
+    the clauses side by side is their head, and many relations have other names. `convert` rebuilds
+    the prepositional phrases, the copula, the small clauses, the parataxis and the coordination,
+    renames the relations and attaches the punctuation by the rules of UD. What the annotation does
+    not have stays lost: the relations of `MISSING`, such as `flat` of names.
 """
 
 from dataclasses import dataclass
@@ -61,7 +61,10 @@ MISSING = {
     "reparandum",
     "vocative",
 }
+# The words of these relations make one phrase with their head
+PHRASES = {"fixed", "flat", "goeswith"}
 FINITE = {"MD", "VBD", "VBP", "VBZ"}
+PLACES = {"here", "how", "there", "where"}
 PREDICATES = {"ADJ", "ADV", "AUX", "VERB"}
 OPENING = set("([{“‘«")  # noqa: RUF001
 CLOSING = {")": "(", "]": "[", "}": "{", "”": "“", "’": "‘", "»": "«"}  # noqa: RUF001
@@ -81,6 +84,7 @@ def convert(nodes: list[Node]) -> None:
     prepositions(nodes, source)
     copulas(nodes, source)
     small_clauses(nodes, source)
+    parataxis(nodes)
     coordination(nodes)
     for node, relation in zip(nodes, source, strict=True):
         if relation == "aux" and node.xpos == "TO":
@@ -94,6 +98,14 @@ def dependents(nodes: list[Node], index: int) -> list[int]:
 
 def prepositions(nodes: list[Node], source: list[str]) -> None:
     """The object of a preposition takes its place, and the preposition depends on the object"""
+    for index in range(len(nodes) - 1):
+        # Out of the house, according to the report: both prepositions depend on the object
+        inner = nodes[index + 1]
+        if source[index] == source[index + 1] == "prep" and inner.head == index + 1:
+            objects = [i for i in dependents(nodes, index + 1) if source[i] == "pobj"]
+            if objects and not any(source[i] == "pobj" for i in dependents(nodes, index)):
+                nodes[objects[0]].head = index + 1
+                inner.head, inner.deprel = objects[0] + 1, "case"
     for index, node in enumerate(nodes):
         relation = source[index]
         conjunct = relation in ("conj", "root") and node.upos == "ADP"
@@ -135,12 +147,12 @@ def copulas(nodes: list[Node], source: list[str]) -> None:
                 if source[i] == "attr":
                     nodes[i].deprel = "nsubj"
             continue
-        if relations & {"dobj", "xcomp"}:
+        if "dobj" in relations:
             continue
         predicates = [i for i in children if source[i] in ("acomp", "attr")]
-        if not predicates and "ccomp" in relations:
-            # The problem is that ...: the predicate is a clause with its own subject
-            predicates = [i for i in children if source[i] == "ccomp" and i > index]
+        if not predicates and relations & {"ccomp", "xcomp"}:
+            # The problem is that ..., the plan is to ...: the predicate is a clause
+            predicates = [i for i in children if source[i] in ("ccomp", "xcomp") and i > index]
             if not predicates:
                 continue
             for i in children:
@@ -157,9 +169,17 @@ def copulas(nodes: list[Node], source: list[str]) -> None:
                     or (nodes[i].deprel == "obl" and source[i] != "npadvmod")
                 )
             ]
+        if not predicates and "nsubj" in relations:
+            # Here is an example, how are you
+            predicates = [i for i in children if nodes[i].form.lower() in PLACES]
         if not predicates:
             continue
         main = predicates[0]
+        # It is easy to get, it is clear that ...: the clause is the subject
+        clause = next((i for i in children if i > main and source[i] in ("ccomp", "xcomp")), None)
+        subject = next((i for i in children if source[i] == "nsubj"), None)
+        if clause is not None and subject is not None and nodes[subject].form.lower() == "it":
+            nodes[subject].deprel, nodes[clause].deprel = "expl", "csubj"
         nodes[main].head, nodes[main].deprel = node.head, node.deprel
         node.head, node.deprel = main + 1, "cop"
         for i in children:
@@ -185,8 +205,26 @@ def small_clauses(nodes: list[Node], source: list[str]) -> None:
         node.deprel = "xcomp"
 
 
+def parataxis(nodes: list[Node]) -> None:
+    """He is here, she said: the first of the clauses side by side is the head of the others"""
+    for index, node in enumerate(nodes):
+        clauses = [i for i in dependents(nodes, index) if i < index and nodes[i].deprel == "ccomp"]
+        if not clauses:
+            continue
+        first = clauses[0]
+        nodes[first].head, nodes[first].deprel = node.head, node.deprel
+        for i in [*clauses[1:], index]:
+            nodes[i].head, nodes[i].deprel = first + 1, "parataxis"
+
+
 def coordination(nodes: list[Node]) -> None:
-    """The conjuncts depend on the first one, the conjunctions and commas on the next conjunct"""
+    """The conjuncts depend on the first one, the conjunctions on the next conjunct"""
+    for index, node in enumerate(nodes):
+        if node.deprel == "cc":
+            siblings = dependents(nodes, node.head - 1)
+            following = [i for i in siblings if nodes[i].deprel == "conj" and i > index]
+            if following:
+                node.head = following[0] + 1
     for node in nodes:
         if node.deprel == "conj":
             seen: set[int] = set()
@@ -196,15 +234,6 @@ def coordination(nodes: list[Node]) -> None:
                 head = nodes[head].head - 1
             if head >= 0:
                 node.head = head + 1
-    for first in range(len(nodes)):
-        children = dependents(nodes, first)
-        members = [first, *(i for i in children if nodes[i].deprel == "conj")]
-        for i in children:
-            separator = nodes[i].deprel == "punct" and nodes[i].form in (",", ";")
-            if nodes[i].deprel == "cc" or separator:
-                after = [member for member in members if member > i]
-                if after and any(member < i for member in members):
-                    nodes[i].head = min(after) + 1
 
 
 def punctuation(nodes: list[Node]) -> None:

@@ -23,7 +23,7 @@ For every word the model gives a probability to each head candidate: the other w
 
 The model is trained on the training parts of the treebanks [UD English EWT](https://github.com/UniversalDependencies/UD_English-EWT) and [UD English GUM](https://github.com/UniversalDependencies/UD_English-GUM) of the UD 2.19 release: 205 thousand words of web texts in EWT and 136 thousand words of the ten genres of GUM with open texts - academic articles, biographies, conversations, court hearings, interviews, news, speeches, textbooks, vlogs and travel guides. The words are those of the treebanks, and their lemmas, parts of speech and features are given by enMorph 0.1 in context, so the model learns on the tags the user has rather than on the gold ones. To make the parser robust to tagging errors, 5 % of the ambiguous words get another analysis of enMorph, and a part of the forms, lemmas and features is hidden.
 
-The training point is chosen by LAS on EWT dev, and GUM dev is a control: the package model has 86.74 on EWT dev and 87.24 on GUM dev (`parser.sources["dev_las"]`).
+The training point is chosen by LAS on EWT dev, and GUM dev, the same ten genres, is a control: the package model has 86.74 on EWT dev and 87.24 on these genres of GUM dev (`parser.sources["dev_las"]`).
 
 `make model` reproduces the training: `scripts/export_ud.py` downloads the treebanks and checks their SHA-256, and `scripts/train.py` with pinned package versions trains the model and writes the weights to `data/en-syntax.bin`. On MPS and GPU training is non-deterministic: a rerun gives close but not the same weights.
 
@@ -36,7 +36,7 @@ LAS on the test parts of the UD 2.19 treebanks (the CoNLL 2018 evaluation script
 | Text through anySeg and enMorph | 84.42 | 85.87 | 84.57 | 73.27 |
 | Gold words with enMorph tags | 86.75 | 86.55 | 84.63 | 77.66 |
 
-The first line is what `parse_text` and the command give for raw text; the second leaves out the errors of the segmenter. EWT and GUM are the treebanks of the training, though five of the genres of GUM test - essays, fiction, letters, podcasts and how-to guides - are new to the model. PUD (translated sentences of news and Wikipedia) and GENTLE (eight unusual genres, from dictionary entries to poetry) are not in the training.
+The first line is what `parse_text` and the command give for raw text; the second leaves out the errors of the segmenter. EWT and GUM are the treebanks of the training, though five of the genres of GUM test - essays, fiction, letters, podcasts and how-to guides - are new to the model. PUD (sentences of news and Wikipedia) and GENTLE (eight unusual genres, from dictionary entries to poetry) are not in the training.
 
 ## Conventions { #conventions }
 

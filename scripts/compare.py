@@ -30,7 +30,7 @@ Description:
     the system gets the text paragraph by paragraph and splits it itself (enSyntax - parse_text:
     anySeg and enMorph). The trees of spaCy are converted from the ClearNLP annotation into UD
     (clearnlp.py), and as some relations are lost there, the gold words are also scored without
-    punctuation and these relations (`shared`). Heads that do not make a tree with one root are
+    punctuation, these relations and the words whose head they change (`shared`). Heads that do not make a tree with one root are
     repaired (`repair`), the number of repairs goes into the results; the multiword tokens of the
     gold words or of the system are written with the parse. Scores - evaluate of the CoNLL 2018
     script: UAS and LAS, for raw text also the F1 of words and sentences. Quality is measured in the
@@ -78,7 +78,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, NamedTuple
 
-from clearnlp import MISSING, Node, convert
+from clearnlp import MISSING, PHRASES, Node, convert
 
 # Set: treebank, test file, commit of the UD 2.19 release and SHA-256
 DATASETS = {
@@ -862,8 +862,9 @@ def evaluator(data: Path) -> ModuleType:
 
 def shared(gold_words: list[Any], words: list[Any]) -> dict[str, float]:
     """
-    UAS and LAS on the gold words without punctuation and the relations that the trees of spaCy do
-    not have
+    UAS and LAS on the gold words without punctuation, the relations that the trees of spaCy do not
+    have, and the words whose head they change: the first word of a name or another phrase of
+    `PHRASES` and the words attached to it
 
     Arguments:
         gold_words (list[Any]): Words of the gold set, as the CoNLL 2018 script reads them
@@ -872,10 +873,11 @@ def shared(gold_words: list[Any], words: list[Any]) -> dict[str, float]:
     Returns:
         dict[str, float]: SharedUAS and SharedLAS, %
     """
+    phrases = {id(word.parent) for word in gold_words if word.columns[7] in PHRASES}
     count = heads = relations = 0
     for word, found in zip(gold_words, words, strict=True):
         head, deprel = word.columns[6:8]
-        if deprel in MISSING | {"punct"}:
+        if deprel in MISSING | {"punct"} or phrases & {id(word), id(word.parent)}:
             continue
         count += 1
         heads += found.columns[6] == head
@@ -1067,7 +1069,8 @@ def tables(results: dict) -> str:
         ),
         "shared": (
             "Gold words: relations shared with spaCy",
-            "UAS / LAS, %: without punctuation and the relations that the trees of spaCy do not have",
+            "UAS / LAS, %: without punctuation, the relations that the trees of spaCy do not have, "
+            "and the words whose head they change",
         ),
     }
     # The measurement of a table and its scores
