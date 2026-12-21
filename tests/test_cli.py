@@ -711,6 +711,28 @@ def test_write_errors():
     )
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="no limit on the size of a file")
+def test_write_error_at_exit(tmp_path):
+    # What is left in the buffer after an error of writing is not written again when Python exits
+    import resource
+
+    def limit():
+        resource.setrlimit(resource.RLIMIT_FSIZE, (100, 100))
+
+    with (tmp_path / "out.conllu").open("wb") as stdout:
+        result = subprocess.run(
+            # -B: with the limit Python could write a part of a .pyc file
+            [sys.executable, "-B", "-m", "ensyntax"],
+            input=TEXT.encode(),
+            stdout=stdout,
+            stderr=subprocess.PIPE,
+            preexec_fn=limit,
+            check=False,
+        )
+    message = f"ensyntax: write error: [Errno {errno.EFBIG}] {os.strerror(errno.EFBIG)}\n"
+    assert (result.returncode, result.stderr.decode()) == (1, message)
+
+
 def test_closed_pipe(tmp_path):
     path = tmp_path / "text.txt"
     path.write_text(TEXT * 3000, encoding="utf-8")

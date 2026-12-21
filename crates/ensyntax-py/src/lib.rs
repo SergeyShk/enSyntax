@@ -184,49 +184,72 @@ fn type_error(message: &str, value: &Bound<'_, PyAny>) -> PyErr {
     PyTypeError::new_err(format!("{message}, not {name}"))
 }
 
-/// The values of the items of a collection of strings: `item(number, item)`
+/// The values of the items of a collection of strings: `item(number, item)`; `sentence` - the number
+/// of the sentence in `parse_many`
 fn collect<T>(
     value: &Bound<'_, PyAny>,
     what: &str,
+    sentence: Option<usize>,
     mut item: impl FnMut(usize, Bound<'_, PyAny>) -> PyResult<T>,
 ) -> PyResult<Vec<T>> {
     if value.is_instance_of::<PyString>() {
         return Err(PyTypeError::new_err(format!(
-            "{what}: expected a collection of strings, not a string: pass a list"
+            "{what}{}: expected a collection of strings, not a string: pass a list",
+            of_sentence(sentence)
         )));
     }
-    let items = value
-        .try_iter()
-        .map_err(|_| type_error(&format!("{what}: expected a collection of strings"), value))?;
+    let items = value.try_iter().map_err(|_| {
+        let of = of_sentence(sentence);
+        type_error(
+            &format!("{what}{of}: expected a collection of strings"),
+            value,
+        )
+    })?;
     (items.enumerate())
         .map(|(number, element)| item(number, element?))
         .collect()
 }
 
-fn string(item: &Bound<'_, PyAny>, what: &str, number: usize) -> PyResult<String> {
-    let text = item
-        .cast::<PyString>()
-        .map_err(|_| type_error(&format!("{what}: item {number} must be a string"), item))?;
+fn string(
+    item: &Bound<'_, PyAny>,
+    what: &str,
+    number: usize,
+    sentence: Option<usize>,
+) -> PyResult<String> {
+    let text = item.cast::<PyString>().map_err(|_| {
+        let of = of_sentence(sentence);
+        type_error(&format!("{what}: item {number}{of} must be a string"), item)
+    })?;
     lossy(text)
 }
 
 /// The strings of a collection; `none` - what replaces `None` (if `None` is allowed)
-fn strings(value: &Bound<'_, PyAny>, what: &str, none: Option<&str>) -> PyResult<Vec<String>> {
-    collect(value, what, |number, item| match none {
+fn strings(
+    value: &Bound<'_, PyAny>,
+    what: &str,
+    none: Option<&str>,
+    sentence: Option<usize>,
+) -> PyResult<Vec<String>> {
+    collect(value, what, sentence, |number, item| match none {
         Some(none) if item.is_none() => Ok(none.to_owned()),
-        _ => string(&item, what, number),
+        _ => string(&item, what, number, sentence),
     })
 }
 
 /// The lemmas of the words: strings or `None` - the lemma is unknown
-fn lemmas(value: &Bound<'_, PyAny>, what: &str) -> PyResult<Vec<Option<String>>> {
-    collect(value, what, |number, item| {
+fn lemmas(
+    value: &Bound<'_, PyAny>,
+    what: &str,
+    sentence: Option<usize>,
+) -> PyResult<Vec<Option<String>>> {
+    collect(value, what, sentence, |number, item| {
         if item.is_none() {
             return Ok(None);
         }
         let text = item.cast::<PyString>().map_err(|_| {
+            let of = of_sentence(sentence);
             type_error(
-                &format!("{what}: item {number} must be a string or None"),
+                &format!("{what}: item {number}{of} must be a string or None"),
                 &item,
             )
         })?;
@@ -236,17 +259,18 @@ fn lemmas(value: &Bound<'_, PyAny>, what: &str) -> PyResult<Vec<Option<String>>>
 
 /// The features of the words in the CoNLL-U notation: from a string, a mapping "feature - value"
 /// (as `feats` of enMorph) or `None`
-fn feats(value: &Bound<'_, PyAny>) -> PyResult<Vec<String>> {
-    collect(value, "feats", |number, item| {
+fn feats(value: &Bound<'_, PyAny>, sentence: Option<usize>) -> PyResult<Vec<String>> {
+    collect(value, "feats", sentence, |number, item| {
         if item.is_none() {
             return Ok("_".to_owned());
         }
         if item.is_instance_of::<PyString>() {
-            return string(&item, "feats", number);
+            return string(&item, "feats", number, sentence);
         }
         let Ok(mapping) = item.cast::<PyMapping>() else {
+            let of = of_sentence(sentence);
             return Err(type_error(
-                &format!("feats: item {number} must be a string, a mapping or None"),
+                &format!("feats: item {number}{of} must be a string, a mapping or None"),
                 &item,
             ));
         };
@@ -257,7 +281,8 @@ fn feats(value: &Bound<'_, PyAny>) -> PyResult<Vec<String>> {
                 (Ok(name), Ok(value)) => pairs.push((lossy(name)?, lossy(value)?)),
                 _ => {
                     return Err(PyTypeError::new_err(format!(
-                        "feats: the features of word {number} and their values must be strings"
+                        "feats: the features of word {number}{} and their values must be strings",
+                        of_sentence(sentence)
                     )));
                 }
             }
@@ -312,9 +337,9 @@ fn sentence(
     lemmas: Option<&Bound<'_, PyAny>>,
     number: Option<usize>,
 ) -> PyResult<Sentence> {
-    let words = strings(words, "words", None)?;
-    let upos = strings(upos, "upos", None)?;
-    let feats = self::feats(feats)?;
+    let words = strings(words, "words", None, number)?;
+    let upos = strings(upos, "upos", None, number)?;
+    let feats = self::feats(feats, number)?;
     if upos.len() != words.len() || feats.len() != words.len() {
         return Err(PyValueError::new_err(format!(
             "Every word{} must have a part of speech and features: {} words, {} parts of speech, \
@@ -327,7 +352,7 @@ fn sentence(
     }
     let lemmas = match lemmas.filter(|lemmas| !lemmas.is_none()) {
         None => vec![None; words.len()],
-        Some(lemmas) => self::lemmas(lemmas, "lemmas")?,
+        Some(lemmas) => self::lemmas(lemmas, "lemmas", number)?,
     };
     if lemmas.len() != words.len() {
         return Err(PyValueError::new_err(format!(
@@ -514,18 +539,30 @@ impl Parser {
             ));
         }
         let column = |name: &str| document.call_method1(intern!(py, "column"), (name,));
-        let forms = strings(&column("form")?, "form", None)?;
+        let forms = strings(&column("form")?, "form", None, None)?;
         // The column is read once: column may return a generator
-        let upos = strings(&column("upos")?, "upos", Some(""))?;
-        if upos.iter().any(|tag| tag.is_empty() || tag == "_") {
-            return Err(PyValueError::new_err(
+        let upos = strings(&column("upos")?, "upos", Some(""), None)?;
+        let missing = |tag: &String| tag.is_empty() || tag == "_";
+        if let Some(at) = upos.iter().position(missing) {
+            return Err(PyValueError::new_err(if upos.iter().all(missing) {
                 "The words of the document have no parts of speech: annotate it first, for \
-                 example document = enmorph.Analyzer().annotate(document)",
-            ));
+                 example document = enmorph.Analyzer().annotate(document)"
+                    .to_owned()
+            } else {
+                format!(
+                    "upos: word {at} has no part of speech, while other words of the document do"
+                )
+            }));
         }
         check_upos(&upos, None)?;
-        let feats = feats(&column("feats")?)?;
-        let lemmas = lemmas(&column("lemma")?, "lemma")?;
+        let feats = feats(&column("feats")?, None)?;
+        let mut lemmas = lemmas(&column("lemma")?, "lemma", None)?;
+        // CoNLL-U writes the lemma of the word `_` as no lemma
+        for (form, lemma) in forms.iter().zip(&mut lemmas) {
+            if form == "_" && lemma.is_none() {
+                *lemma = Some("_".to_owned());
+            }
+        }
         if upos.len() != forms.len() || feats.len() != forms.len() || lemmas.len() != forms.len() {
             return Err(PyValueError::new_err(format!(
                 "The columns of the document have different lengths: form {}, lemma {}, upos {}, \

@@ -256,6 +256,28 @@ def test_parse_errors(parser, args, error, message):
             ValueError,
             "'noun' of word 1 of sentence 1:",
         ),
+        (
+            [(WORDS, UPOS, FEATS), (WORDS[:2], ["DET", None], FEATS[:2])],
+            TypeError,
+            "upos: item 1 of sentence 1 must be a string, not NoneType",
+        ),
+        (
+            [(WORDS, UPOS, FEATS), (WORDS[:2], UPOS[:2], [None, 0.5])],
+            TypeError,
+            "feats: item 1 of sentence 1 must be a string, a mapping or None, not float",
+        ),
+        (
+            [(WORDS[:1], UPOS[:1], [{"Number": 1}])],
+            TypeError,
+            "the features of word 0 of sentence 0 and their values",
+        ),
+        (
+            [(WORDS[:2], UPOS[:2], FEATS[:2], ["the", 5])],
+            TypeError,
+            "lemmas: item 1 of sentence 0 must be a string or None, not int",
+        ),
+        ([("The", ["DET"], ["_"])], TypeError, "words of sentence 0: .* not a string"),
+        ([(5, ["DET"], ["_"])], TypeError, "words of sentence 0: .* not int"),
     ],
 )
 def test_parse_many_errors(parser, sentences, error, message):
@@ -358,6 +380,15 @@ def test_annotate_protocol(parser):
     assert len(document.columns["head"]) == 4
 
 
+def test_annotate_word_underscore(parser):
+    # CoNLL-U writes the lemma of the word `_` as no lemma: the parse is that of the text
+    document = parser.parse_text("Who are _they_?")
+    assert document.column("lemma")[2] == "_"
+    (read,) = read_conllu(document.to_conllu())
+    assert read.column("lemma")[2] is None
+    assert parser.annotate(read, probs=True) == parser.annotate(document, probs=True)
+
+
 def test_annotate_lemmas(parser):
     # The lemmas come from the column lemma; a word without a lemma (None, as in anySeg) - as in parse
     document = FakeDocument([Sentence([0, 1, 2, 3])])
@@ -411,7 +442,7 @@ def test_annotate_bad_columns(parser):
     with pytest.raises(ValueError, match="unknown part of speech 'noun' of word 1"):
         parser.annotate(document)
     document = FakeDocument([Sentence([0, 1, 2, 3])], upos=["DET", "_", "VERB", "DET"])
-    with pytest.raises(ValueError, match="have no parts of speech"):
+    with pytest.raises(ValueError, match="word 1 has no part of speech, while other words"):
         parser.annotate(document)
     document = FakeDocument([Sentence([0, 1, 2])], upos=["DET", "NOUN", "VERB"])
     with pytest.raises(ValueError, match="different lengths: form 4, lemma 4, upos 3, feats 4"):

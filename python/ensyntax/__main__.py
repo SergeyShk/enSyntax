@@ -833,14 +833,13 @@ def _write_error(error: WriteError, stdout: BinaryIO | None, report: Callable[[s
     )
     if not closed:
         report(f"write error: {error.error}")
-        return 1
-    # The rest of the buffer goes nowhere, not to the closed pipe at the exit of Python
+    # The rest of the buffer goes nowhere, not to the same error at the exit of Python
     if stdout is not None:
         with contextlib.suppress(OSError, ValueError, AttributeError):
             null = os.open(os.devnull, os.O_WRONLY)
             os.dup2(null, stdout.fileno())
             os.close(null)
-    return 0
+    return 0 if closed else 1
 
 
 def main() -> NoReturn:
