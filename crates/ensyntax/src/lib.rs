@@ -57,7 +57,7 @@ impl<'a> Word<'a> {
 pub struct Relation<'p> {
     /// Number of the head among the words of the sentence from 1; 0 is the root of the sentence
     pub head: usize,
-    /// UD relation with its subtype, if any (`nsubj`, `obl:arg`, `root`, ...); `root` only at the word
+    /// UD relation with its subtype, if any (`nsubj`, `nmod:poss`, `root`, ...); `root` only at the word
     /// with head 0
     pub deprel: &'p str,
     /// Number of the relation in [`Parser::relations`]
@@ -194,7 +194,7 @@ mod tests {
         }
     }
 
-    const RELATIONS: [&str; 5] = ["root", "nsubj", "obj", "punct", "obl:arg"];
+    const RELATIONS: [&str; 5] = ["root", "nsubj", "obj", "punct", "nmod:poss"];
 
     /// Entries of a model with random weights: `int8` - matrices of int8 by rows, `word_dim` 0 - no words
     /// and no lemmas (the lemma embedding has the same size)

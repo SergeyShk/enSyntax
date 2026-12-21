@@ -42,7 +42,7 @@ Description:
     GPU training is non-deterministic: a rerun gives close but not the same weights
 
 Example:
-    uv run --python 3.13 scripts/train.py target/ud --output data/en-syntax.bin --check data/check.conllu
+    uv run --python 3.13 scripts/train.py target/ud --seed 2 --output data/en-syntax.bin --check data/check.conllu
 """
 
 import argparse
