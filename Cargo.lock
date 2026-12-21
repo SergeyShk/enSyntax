@@ -19,14 +19,14 @@ dependencies = [
 
 [[package]]
 name = "ensyntax"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 dependencies = [
  "crc32fast",
 ]
 
 [[package]]
 name = "ensyntax-py"
-version = "0.1.0-dev.2"
+version = "0.1.0-dev.3"
 dependencies = [
  "ensyntax",
  "pyo3",
