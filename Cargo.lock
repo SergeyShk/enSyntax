@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "ensyntax"
-version = "0.1.0-dev.1"
+version = "0.1.0-dev.2"
 
 [[package]]
 name = "ensyntax-py"
-version = "0.1.0-dev.1"
+version = "0.1.0-dev.2"
 dependencies = [
  "ensyntax",
  "pyo3",
