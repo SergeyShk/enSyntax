@@ -49,11 +49,11 @@ The pull request description answers two questions: what was done and why. If it
 
 - `crates/ensyntax/` - the parser core in Rust, published on crates.io.
 - `crates/ensyntax-py/` - the Python module `ensyntax._ensyntax` built with PyO3, not published separately.
-- `python/ensyntax/` - the Python package.
-- `tests/` - tests of the Python package.
+- `python/ensyntax/` - the Python package and the `ensyntax` command.
+- `tests/` - tests of the Python package; `tests/test_docs.py` runs the examples of the documentation.
 - `docs/` - MkDocs (Material) documentation, `mkdocs.yml` - its navigation.
 - `data/` - the model and the check of its forward pass in Rust against PyTorch.
-- `scripts/` - `export_ud.py` downloads the UD treebanks and `train.py` trains the model, `smoke.py` checks the installed package before publishing, `notices.py` writes the licenses of the crates. The versions of the packages of a script with dependencies are pinned next to it, in `*.py.lock`.
+- `scripts/` - `export_ud.py` downloads the UD treebanks and `train.py` trains the model, `compare.py` compares the parser with other parsers (`clearnlp.py` converts the trees of spaCy into UD for it), `figures.py` draws the figures of the documentation from the model of the package (`docs/img`), `smoke.py` checks the installed package before publishing, `notices.py` writes the licenses of the crates. The versions of the packages of a script with dependencies are pinned next to it, in `*.py.lock`.
 - `.github/workflows/` - CI (`ci.yml`), publishing (`publish.yml`), documentation (`docs.yml`).
 
 The sdist is made of the files tracked by git (`sdist-generator = "git"`), so that `maturin build --locked` works on it with all the members of the workspace in place. It can only be made inside a git checkout: `uv build` and `python -m build` fail on an unpacked source archive, while `pip install` and `maturin build` of the sdist work anywhere.

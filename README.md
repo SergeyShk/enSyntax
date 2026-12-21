@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SergeyShk/enSyntax/master/docs/img/ensyntax.png" alt="enSyntax" width="480">
+</p>
+
 <h1 align="center">enSyntax</h1>
 
 <p align="center">
@@ -12,7 +16,13 @@
 
 ---
 
-**enSyntax** is a dependency parser of English: a Rust core with a Python API. For every word of a sentence it finds the head and the relation between them in the [Universal Dependencies](https://universaldependencies.org/) annotation, over the sentences and words of the [anySeg](https://sergeyshk.github.io/anySeg/) segmenter and the lemmas, parts of speech and features of the [enMorph](https://sergeyshk.github.io/enMorph/) morphological analyzer.
+**enSyntax** is a dependency parser of English: a Rust core with a Python API. For every word of a sentence it finds the head and the relation between them in the [Universal Dependencies](https://universaldependencies.org/) annotation, over the sentences and words of the [anySeg](https://sergeyshk.github.io/anySeg/) segmenter and the lemmas, parts of speech and features of the [enMorph](https://sergeyshk.github.io/enMorph/) morphological analyzer. The model is trained on the treebanks UD English EWT and GUM and follows the UD guidelines and the conventions of EWT.
+
+* **[Parser](https://github.com/SergeyShk/enSyntax/blob/master/docs/parser.md)** - the head and the relation of every word of a text, of an anySeg document or of a sentence with its own parts of speech, features and lemmas; many sentences at once, without the GIL
+* **[Probabilities](https://github.com/SergeyShk/enSyntax/blob/master/docs/parser.md#probabilities--probs-)** - the probabilities of the head and the relation of every word, which tell reliable relations from doubtful ones
+* **[The ensyntax command](https://github.com/SergeyShk/enSyntax/blob/master/docs/cli.md)** - CoNLL-U from text or from CoNLL-U with lemmas, parts of speech and features, files and streams by paragraphs
+* **[Model](https://github.com/SergeyShk/enSyntax/blob/master/docs/model.md)** - a BiLSTM over the words and their enMorph lemmas and tags, biaffine heads and a tree with one root; 3.0 MB built into the package
+* **[Comparison](https://github.com/SergeyShk/enSyntax/blob/master/docs/comparison.md)** - quality, speed and memory compared with spaCy, Stanza and UDPipe
 
 > [!WARNING]
 > Work in progress: versions `0.1.0.devN` are published on TestPyPI, and the documentation site appears with the first release.
@@ -57,7 +67,23 @@ echo "The girl reads a book." | ensyntax --probs
 ensyntax --input conllu tagged.conllu --output parsed.conllu
 ```
 
-The full list of options is `ensyntax --help`.
+The methods of the parser and the options of the command are on the [Parser](https://github.com/SergeyShk/enSyntax/blob/master/docs/parser.md) and [ensyntax command](https://github.com/SergeyShk/enSyntax/blob/master/docs/cli.md) pages.
+
+## Quality and speed
+
+LAS from raw text on the test parts of the UD 2.19 treebanks (official CoNLL 2018 script, punctuation included), %, and speed in one thread:
+
+| System | EWT | GUM | PUD | GENTLE | Words/s |
+| :----- | --: | --: | --: | -----: | ------: |
+| enSyntax | 84.42 | 85.87 | 84.57 | 73.27 | **29,717** |
+| spaCy en_core_web_sm | 76.07 | 80.16 | 81.20 | 68.31 | 27,557 |
+| spaCy en_core_web_trf | 80.55 | 83.91 | 84.54 | 73.41 | 866 |
+| Stanza | 87.69 | 89.65 | 91.35\* | 78.13 | 1,083 |
+| Stanza ewt | 87.70 | 86.90 | **87.55** | 75.23 | 1,093 |
+| Stanza accurate | **91.23** | **93.07** | 91.73\* | **84.59** | 127 |
+| UDPipe 1 | 76.01 | 73.49 | 78.72 | 63.23 | 5,317 |
+
+\* PUD is in the training data of these Stanza models. enSyntax is trained on EWT and a part of GUM, Stanza and Stanza accurate also on the rest of GUM, GUMReddit and Pronouns, Stanza ewt and UDPipe 1 on EWT. spaCy is trained on another annotation, and its trees are converted into UD, so its scores are a lower bound: on the relations both annotations have, `en_core_web_trf` is ahead of enSyntax. Speed is measured on the gold words of EWT test, together with the tagging (for enSyntax - by enMorph). The other systems, the metrics and the conditions of the measurement are on the [Comparison](https://github.com/SergeyShk/enSyntax/blob/master/docs/comparison.md) page.
 
 ## Development
 
@@ -89,9 +115,9 @@ Bug reports, ideas and pull requests are welcome - the [issues](https://github.c
 
 *   **crates/ensyntax** - the parser core in Rust
 *   **crates/ensyntax-py** - the Python module `ensyntax._ensyntax` built with PyO3
-*   **python/ensyntax** - the Python package
+*   **python/ensyntax** - the Python package and the `ensyntax` command
 *   **data** - the model and the check of its forward pass in Rust against PyTorch
-*   **scripts** - exporting the UD treebanks and training the model, checking the installed package before publishing and the licenses of the crates of the module
+*   **scripts** - exporting the UD treebanks and training the model, the comparison with other parsers, the figures of the documentation, checking the installed package before publishing and the licenses of the crates of the module
 *   **docs** - MkDocs documentation
 *   **tests** - tests of the Python package
 

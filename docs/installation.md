@@ -1,6 +1,6 @@
 # Installation
 
-Python 3.11 or newer is required. Pre-release versions `0.1.0.devN` are published only on TestPyPI:
+Python 3.11 or newer is required. The [anySeg](https://github.com/SergeyShk/anySeg) segmenter and the [enMorph](https://github.com/SergeyShk/enMorph) morphological analyzer are installed together with the package. Pre-release versions `0.1.0.devN` are published only on TestPyPI:
 
 ``` bash
 pip install --index-url https://test.pypi.org/simple/ --pre ensyntax
@@ -23,3 +23,11 @@ pip install --no-build-isolation --index-url https://test.pypi.org/simple/ --pre
 The build requirement is installed first and from PyPI, because TestPyPI has no suitable version of maturin; the package itself must come only from TestPyPI. Run both commands in an activated virtual environment: with `--no-build-isolation` the build looks for the `maturin` command on `PATH`.
 
 The development environment is described in [CONTRIBUTING.md](https://github.com/SergeyShk/enSyntax/blob/master/CONTRIBUTING.md).
+
+## Rust { #rust }
+
+The parser core is the `ensyntax` crate of the repository. The model is not part of the crate: download the [`data/en-syntax.bin`](https://github.com/SergeyShk/enSyntax/raw/master/data/en-syntax.bin) file (the model license is CC BY-SA 4.0) and pass its path to `Parser::from_path`.
+
+``` bash
+cargo add ensyntax --git https://github.com/SergeyShk/enSyntax
+```
