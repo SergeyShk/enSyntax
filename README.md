@@ -12,10 +12,10 @@
 
 ---
 
-**enSyntax** is a dependency parser of English: a Rust core with a Python API. For every word of a sentence it will find the head and the relation between them in the [Universal Dependencies](https://universaldependencies.org/) annotation, over the sentences and words of the [anySeg](https://sergeyshk.github.io/anySeg/) segmenter and the lemmas, parts of speech and features of the [enMorph](https://sergeyshk.github.io/enMorph/) morphological analyzer.
+**enSyntax** is a dependency parser of English: a Rust core with a Python API. For every word of a sentence it finds the head and the relation between them in the [Universal Dependencies](https://universaldependencies.org/) annotation, over the sentences and words of the [anySeg](https://sergeyshk.github.io/anySeg/) segmenter and the lemmas, parts of speech and features of the [enMorph](https://sergeyshk.github.io/enMorph/) morphological analyzer.
 
 > [!WARNING]
-> Work in progress: so far the package contains only the scaffolding; the parser comes in the next versions. Versions `0.1.0.devN` are published on TestPyPI, and the documentation site appears with the first release.
+> Work in progress: versions `0.1.0.devN` are published on TestPyPI, and the documentation site appears with the first release.
 
 ## Installation
 
@@ -26,6 +26,38 @@ pip install --index-url https://test.pypi.org/simple/ --pre ensyntax
 ```
 
 Wheels are built for Linux (Alpine included), macOS and Windows and for the free-threaded Python 3.14t and 3.15t; on other platforms building from source requires [Rust](https://www.rust-lang.org/tools/install) 1.88 or newer. See the [Installation](https://github.com/SergeyShk/enSyntax/blob/master/docs/installation.md) page.
+
+## Usage
+
+```python
+from ensyntax import Parser
+
+document = Parser().parse_text("She doesn't like the dog's bone.")
+for word in document.words:
+    head = document.words[word.head - 1].form if word.head else "-"
+    print(word.form, word.upos, word.deprel, head)
+# She PRON nsubj like
+# does AUX aux like
+# n't PART advmod like
+# like VERB root -
+# the DET det dog
+# dog NOUN nmod:poss bone
+# 's PART case dog
+# bone NOUN obj like
+# . PUNCT punct like
+```
+
+`parse_text` returns the [document](https://sergeyshk.github.io/anySeg/document/) of the segmenter with the columns `lemma`, `upos`, `feats`, `head` and `deprel` filled; `document.to_conllu()` writes it in CoNLL-U. A document that has its morphology is parsed by `annotate`, and ready words with their tags by `parse` and `parse_many`; with `probs=True` they also give the probabilities of the heads and the relations.
+
+The same from the command line, with CoNLL-U on the output:
+
+```bash
+ensyntax text.txt
+echo "The girl reads a book." | ensyntax --probs
+ensyntax --input conllu tagged.conllu --output parsed.conllu
+```
+
+The full list of options is `ensyntax --help`.
 
 ## Development
 

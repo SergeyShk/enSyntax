@@ -40,6 +40,9 @@ classifiers = [
 ]
 dependencies = ["anyseg>=0.7,<0.8", "enmorph>=0.1,<0.2"]
 
+[project.scripts]
+ensyntax = "ensyntax.__main__:main"
+
 [project.urls]
 Homepage = "https://github.com/SergeyShk/enSyntax"
 Repository = "https://github.com/SergeyShk/enSyntax"
@@ -60,6 +63,7 @@ cache-keys = [
     { file = "Cargo.lock" },
     { file = "crates/**/Cargo.toml" },
     { file = "crates/**/*.rs" },
+    { file = "data/en-syntax.bin" },
 ]
 
 [dependency-groups]
@@ -107,6 +111,8 @@ combine-as-imports = true
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["N801", "N802"]
+# The paths of the command are strings as given: pathlib shortens "./x" and makes "." of an empty path
+"python/ensyntax/__main__.py" = ["PTH"]
 
 [tool.mypy]
 python_version = "3.11"
