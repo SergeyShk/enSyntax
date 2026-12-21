@@ -65,6 +65,22 @@ MISSING = {
 PHRASES = {"fixed", "flat", "goeswith"}
 FINITE = {"MD", "VBD", "VBP", "VBZ"}
 PLACES = {"here", "how", "there", "where"}
+SPEECH = {
+    "add",
+    "announce",
+    "answer",
+    "ask",
+    "claim",
+    "explain",
+    "note",
+    "reply",
+    "report",
+    "say",
+    "state",
+    "tell",
+    "warn",
+    "write",
+}
 PREDICATES = {"ADJ", "ADV", "AUX", "VERB"}
 OPENING = set("([{“‘«")  # noqa: RUF001
 CLOSING = {")": "(", "]": "[", "}": "{", "”": "“", "’": "‘", "»": "«"}  # noqa: RUF001
@@ -79,10 +95,11 @@ def convert(nodes: list[Node]) -> None:
             changed in place
     """
     source = [node.deprel for node in nodes]
+    heads = [node.head for node in nodes]
     for node in nodes:
         node.deprel = RELATIONS.get(node.deprel, node.deprel)
     prepositions(nodes, source)
-    copulas(nodes, source)
+    copulas(nodes, source, heads)
     small_clauses(nodes, source)
     parataxis(nodes)
     coordination(nodes)
@@ -134,12 +151,14 @@ def prepositions(nodes: list[Node], source: list[str]) -> None:
                 nodes[i].head = main + 1
 
 
-def copulas(nodes: list[Node], source: list[str]) -> None:
+def copulas(nodes: list[Node], source: list[str], heads: list[int]) -> None:
     """The predicate takes the place of `be`, and `be` and its dependents depend on the predicate"""
     for index, node in enumerate(nodes):
         if node.lemma.lower() != "be" or node.upos not in ("AUX", "VERB"):
             continue
         children = dependents(nodes, index)
+        # The predicate of an earlier clause may already be among the children
+        own = [i for i in children if heads[i] == index + 1]
         relations = {source[i] for i in children}
         if "expl" in relations:
             # There is a book: `be` stays the head
@@ -149,13 +168,11 @@ def copulas(nodes: list[Node], source: list[str]) -> None:
             continue
         if "dobj" in relations:
             continue
-        predicates = [i for i in children if source[i] in ("acomp", "attr")]
-        if not predicates and relations & {"ccomp", "xcomp"}:
+        predicates = [i for i in own if source[i] in ("acomp", "attr")]
+        if not predicates:
             # The problem is that ..., the plan is to ...: the predicate is a clause
             predicates = [i for i in children if source[i] in ("ccomp", "xcomp") and i > index]
-            if not predicates:
-                continue
-            for i in children:
+            for i in children if predicates else ():
                 if source[i] == "nsubj":
                     nodes[i].deprel = "nsubj:outer"
         if not predicates:
@@ -171,7 +188,7 @@ def copulas(nodes: list[Node], source: list[str]) -> None:
             ]
         if not predicates and "nsubj" in relations:
             # Here is an example, how are you
-            predicates = [i for i in children if nodes[i].form.lower() in PLACES]
+            predicates = [i for i in own if nodes[i].form.lower() in PLACES]
         if not predicates:
             continue
         main = predicates[0]
@@ -206,10 +223,18 @@ def small_clauses(nodes: list[Node], source: list[str]) -> None:
 
 
 def parataxis(nodes: list[Node]) -> None:
-    """He is here, she said: the first of the clauses side by side is the head of the others"""
+    """The food was good, we will come back: the first of the clauses side by side is the head of
+    the others; the verb after reported speech stays its head"""
     for index, node in enumerate(nodes):
         clauses = [i for i in dependents(nodes, index) if i < index and nodes[i].deprel == "ccomp"]
         if not clauses:
+            continue
+        complements = [
+            i
+            for i in dependents(nodes, index)
+            if i > index and nodes[i].deprel in ("ccomp", "obj", "xcomp")
+        ]
+        if node.lemma.lower() in SPEECH and not complements:
             continue
         first = clauses[0]
         nodes[first].head, nodes[first].deprel = node.head, node.deprel

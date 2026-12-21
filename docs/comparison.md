@@ -1,6 +1,6 @@
 # Comparison
 
-From raw text enSyntax parses more accurately than UDPipe 1 and the spaCy models without a transformer on all four test sets, by 3.3-12.4 LAS points. spaCy `en_core_web_trf`, with a transformer, is 0.4-4.1 points behind on EWT, GUM and PUD and level on GENTLE, but this gap comes from the difference of its annotation: on the relations that both annotations have, it is 0.7-2.9 points ahead of enSyntax. The models of Stanza are more accurate: Stanza ewt, trained on EWT alone, by 1.0-3.3 points, the default one by 3.3-4.9 and Stanza accurate, with a transformer, by 6.8-11.3 (without PUD, which these two have in their training data). At the same time enSyntax parses 30 thousand words per second in one thread together with the enMorph tags - 8-14 % faster than the spaCy models without a transformer, 5.6 times faster than UDPipe 1, 27 times faster than Stanza and 34 times faster than spaCy `en_core_web_trf` - loads in 0.04 s and needs 103 MB of memory, 4.6 times less than the smallest spaCy model.
+From raw text enSyntax parses more accurately than UDPipe 1 and the spaCy models without a transformer on all four test sets, by 3.0-12.4 LAS points. spaCy `en_core_web_trf`, with a transformer, is 2.0-3.9 points behind on EWT and GUM and level on PUD and GENTLE, but this gap comes from the difference of its annotation: on the relations that both annotations have, it is 0.9-3.3 points ahead of enSyntax on all four sets. The models of Stanza are more accurate: Stanza ewt, trained on EWT alone, by 1.0-3.3 points, the default one by 3.3-4.9 and Stanza accurate, with a transformer, by 6.8-11.3 (without PUD, which these two have in their training data). At the same time enSyntax parses 30 thousand words per second in one thread together with the enMorph tags - 8-14 % faster than the spaCy models without a transformer, 5.6 times faster than UDPipe 1, 27 times faster than Stanza and 34 times faster than spaCy `en_core_web_trf` - loads in 0.04 s and needs 103 MB of memory, 4.6 times less than the smallest spaCy model.
 
 ## Quality { #quality }
 
@@ -25,10 +25,10 @@ Every system splits the text into sentences, tokens and words itself, as it work
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
 | enSyntax | 86.89 / 84.42 | 88.46 / 85.87 | 87.05 / 84.57 | 77.99 / 73.27 |
-| spaCy en_core_web_sm | 79.50 / 75.80 | 83.84 / 79.95 | 84.00 / 80.82 | 73.93 / 68.22 |
-| spaCy en_core_web_md | 79.61 / 76.05 | 83.76 / 80.06 | 84.23 / 81.03 | 73.80 / 68.26 |
-| spaCy en_core_web_lg | 80.12 / 76.63 | 84.15 / 80.46 | 84.24 / 81.23 | 73.61 / 68.31 |
-| spaCy en_core_web_trf | 83.93 / 80.33 | 87.04 / 83.62 | 87.12 / 84.13 | 78.71 / 73.32 |
+| spaCy en_core_web_sm | 79.76 / 76.07 | 84.03 / 80.16 | 84.37 / 81.20 | 74.00 / 68.31 |
+| spaCy en_core_web_md | 79.92 / 76.37 | 83.92 / 80.24 | 84.58 / 81.39 | 73.84 / 68.31 |
+| spaCy en_core_web_lg | 80.33 / 76.86 | 84.36 / 80.69 | 84.59 / 81.60 | 73.70 / 68.41 |
+| spaCy en_core_web_trf | 84.14 / 80.55 | 87.31 / 83.91 | 87.51 / 84.54 | 78.77 / 73.41 |
 | Stanza | 89.71 / 87.69 | 91.49 / 89.65 | 92.61 / 91.35\* | 82.29 / 78.13 |
 | Stanza ewt | 89.89 / 87.70 | 89.24 / 86.90 | 89.58 / **87.55** | 79.72 / 75.23 |
 | Stanza accurate | 93.01 / **91.23** | 94.43 / **93.07** | 93.11 / 91.73\* | 87.98 / **84.59** |
@@ -59,10 +59,10 @@ The systems get the gold words and sentences, with `don't` as `do` and `n't`, an
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
 | enSyntax | 89.32 / 86.75 | 89.24 / 86.55 | 87.12 / 84.63 | 82.70 / 77.66 |
-| spaCy en_core_web_sm | 82.98 / 78.89 | 84.24 / 80.10 | 84.29 / 81.02 | 78.29 / 71.31 |
-| spaCy en_core_web_md | 83.03 / 79.13 | 84.11 / 80.22 | 84.40 / 81.14 | 77.96 / 71.23 |
-| spaCy en_core_web_lg | 83.47 / 79.70 | 84.79 / 80.90 | 84.58 / 81.45 | 77.69 / 71.25 |
-| spaCy en_core_web_trf | 87.08 / 83.23 | 87.92 / 84.26 | 87.59 / 84.45 | 83.47 / 76.55 |
+| spaCy en_core_web_sm | 83.24 / 79.16 | 84.48 / 80.36 | 84.66 / 81.41 | 78.36 / 71.41 |
+| spaCy en_core_web_md | 83.27 / 79.39 | 84.30 / 80.42 | 84.75 / 81.51 | 78.03 / 71.31 |
+| spaCy en_core_web_lg | 83.67 / 79.92 | 85.02 / 81.14 | 84.95 / 81.83 | 77.78 / 71.36 |
+| spaCy en_core_web_trf | 87.28 / 83.45 | 88.23 / 84.59 | 87.97 / 84.86 | 83.51 / 76.63 |
 | Stanza | 92.03 / 89.91 | 92.20 / 90.30 | 92.80 / 91.54\* | 85.61 / 81.07 |
 | Stanza ewt | 92.31 / 90.05 | 90.44 / 87.98 | 90.03 / **87.98** | 83.43 / 78.28 |
 | Stanza accurate | 95.26 / **93.40** | 95.22 / **93.82** | 93.23 / 91.84\* | 91.50 / **87.88** |
@@ -75,16 +75,16 @@ The same parses of the gold words without punctuation, whose heads follow differ
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
 | enSyntax | 90.54 / 87.82 | 90.29 / 87.36 | 90.81 / 87.98 | 83.73 / 77.97 |
-| spaCy en_core_web_sm | 88.21 / 83.76 | 88.48 / 84.04 | 90.65 / 87.04 | 81.72 / 74.17 |
-| spaCy en_core_web_md | 88.41 / 84.11 | 88.29 / 84.14 | 90.77 / 87.16 | 81.40 / 74.04 |
-| spaCy en_core_web_lg | 88.90 / 84.75 | 88.99 / 84.88 | 91.02 / 87.55 | 81.27 / 74.21 |
-| spaCy en_core_web_trf | 92.66 / 88.54 | 92.22 / 88.48 | 94.26 / 90.84 | 86.78 / 79.53 |
+| spaCy en_core_web_sm | 88.44 / 84.01 | 88.70 / 84.29 | 91.02 / 87.44 | 81.78 / 74.26 |
+| spaCy en_core_web_md | 88.63 / 84.35 | 88.46 / 84.32 | 91.15 / 87.56 | 81.45 / 74.12 |
+| spaCy en_core_web_lg | 89.08 / 84.96 | 89.19 / 85.09 | 91.40 / 87.94 | 81.36 / 74.33 |
+| spaCy en_core_web_trf | 92.85 / 88.75 | 92.49 / 88.77 | 94.64 / 91.25 | 86.82 / 79.62 |
 | Stanza | 93.04 / 90.72 | 93.12 / 91.05 | 96.40 / 94.96\* | 86.99 / 81.76 |
 | Stanza ewt | 93.24 / 90.89 | 91.99 / 89.35 | 93.85 / **91.50** | 84.68 / 78.85 |
 | Stanza accurate | 96.13 / **94.27** | 96.08 / **94.57** | 97.02 / 95.46\* | 92.44 / **88.35** |
 | UDPipe 1 | 86.65 / 82.46 | 84.23 / 79.46 | 86.18 / 81.72 | 77.94 / 70.07 |
 
-Here spaCy `en_core_web_trf` is ahead of enSyntax on all four sets, by 0.7-2.9 LAS points and 1.9-3.5 UAS points, and the spaCy models without a transformer are 0.4-4.1 LAS points behind.
+Here spaCy `en_core_web_trf` is ahead of enSyntax on all four sets, by 0.9-3.3 LAS points and 2.2-3.8 UAS points. The spaCy models without a transformer are 0.4-3.9 LAS points behind, only `en_core_web_lg` is level on PUD.
 
 ## Speed { #speed }
 

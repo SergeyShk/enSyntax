@@ -76,8 +76,8 @@ LAS from raw text on the test parts of the UD 2.19 treebanks (official CoNLL 201
 | System | EWT | GUM | PUD | GENTLE | Words/s |
 | :----- | --: | --: | --: | -----: | ------: |
 | enSyntax | 84.42 | 85.87 | 84.57 | 73.27 | **29,717** |
-| spaCy en_core_web_sm | 75.80 | 79.95 | 80.82 | 68.22 | 27,557 |
-| spaCy en_core_web_trf | 80.33 | 83.62 | 84.13 | 73.32 | 866 |
+| spaCy en_core_web_sm | 76.07 | 80.16 | 81.20 | 68.31 | 27,557 |
+| spaCy en_core_web_trf | 80.55 | 83.91 | 84.54 | 73.41 | 866 |
 | Stanza | 87.69 | 89.65 | 91.35\* | 78.13 | 1,083 |
 | Stanza ewt | 87.70 | 86.90 | **87.55** | 75.23 | 1,093 |
 | Stanza accurate | **91.23** | **93.07** | 91.73\* | **84.59** | 127 |
