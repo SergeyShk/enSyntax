@@ -205,11 +205,13 @@ jobs:
         with:
           version: "0.13.5"
           enable-cache: false
+      # ensyntax is the wheel of this run, its dependencies are wheels from PyPI
       - name: Smoke test
         run: |
+          version=$(ls dist/*.whl | head -n 1 | sed -E 's|.*/ensyntax-([^-]+)-.*|\1|')
           for python in 3.11 3.14 3.14t 3.15 3.15t; do
             echo "::group::Python $python"
-            uv run --isolated --no-project --no-index --no-build --find-links dist --with ensyntax \
+            uv run --isolated --no-project --no-build --find-links dist --with "ensyntax==$version" \
               --python "$python" python scripts/smoke.py ${{ github.event_name == 'push' && github.ref_name || '' }}
             echo "::endgroup::"
           done
@@ -261,7 +263,8 @@ jobs:
           docker run --rm -v "$PWD:/w" -w /w -e VERSION "$IMAGE" sh -ec '
             for python in python3.11 python3.14t python3.15t; do
               "$python" -m venv "/tmp/$python"
-              "/tmp/$python/bin/pip" install --quiet --no-index --find-links dist ensyntax
+              version=$(ls dist/*.whl | head -n 1 | sed -E "s|.*/ensyntax-([^-]+)-.*|\1|")
+              "/tmp/$python/bin/pip" install --quiet --only-binary :all: --find-links dist "ensyntax==$version"
               "/tmp/$python/bin/python" scripts/smoke.py $VERSION
             done'
 
@@ -295,9 +298,10 @@ jobs:
           cd build/*/
           uvx maturin@1.15.0 build --release --locked --out ../../wheel
       - name: Smoke test
-        run: >-
-          uv run --isolated --no-project --no-index --no-build --find-links wheel --with ensyntax
-          python scripts/smoke.py ${{ github.event_name == 'push' && github.ref_name || '' }}
+        run: |
+          version=$(ls wheel/*.whl | head -n 1 | sed -E 's|.*/ensyntax-([^-]+)-.*|\1|')
+          uv run --isolated --no-project --no-build --find-links wheel --with "ensyntax==$version" \
+            python scripts/smoke.py ${{ github.event_name == 'push' && github.ref_name || '' }}
 
   # Checked apart from the jobs that may publish
   check-distribution:
