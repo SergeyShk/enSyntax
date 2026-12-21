@@ -8,8 +8,8 @@ version = "0.1.0.dev2"
 description = "Fast English dependency parser written in Rust with a Python API"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
-license-files = ["LICENSE.txt", "THIRD-PARTY-NOTICES.txt"]
+license = "MIT AND CC-BY-SA-4.0"
+license-files = ["LICENSE.txt", "LICENSE-MODEL.txt", "THIRD-PARTY-NOTICES.txt"]
 authors = [{ name = "Sergey Shkarin", email = "kouki.sergey@gmail.com" }]
 maintainers = [{ name = "Sergey Shkarin", email = "kouki.sergey@gmail.com" }]
 keywords = [
@@ -38,7 +38,7 @@ classifiers = [
     "Typing :: Typed",
     "Natural Language :: English",
 ]
-dependencies = []
+dependencies = ["anyseg>=0.7,<0.8", "enmorph>=0.1,<0.2"]
 
 [project.urls]
 Homepage = "https://github.com/SergeyShk/enSyntax"

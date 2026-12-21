@@ -58,6 +58,8 @@ Bug reports, ideas and pull requests are welcome - the [issues](https://github.c
 *   **crates/ensyntax** - the parser core in Rust
 *   **crates/ensyntax-py** - the Python module `ensyntax._ensyntax` built with PyO3
 *   **python/ensyntax** - the Python package
+*   **data** - the model and the check of its forward pass in Rust against PyTorch
+*   **scripts** - exporting the UD treebanks and training the model, checking the installed package before publishing and the licenses of the crates of the module
 *   **docs** - MkDocs documentation
 *   **tests** - tests of the Python package
 
@@ -69,4 +71,4 @@ Bug reports, ideas and pull requests are welcome - the [issues](https://github.c
 
 ## License
 
-The code is distributed under the [MIT](https://github.com/SergeyShk/enSyntax/blob/master/LICENSE.txt) license.
+The code is distributed under the [MIT](https://github.com/SergeyShk/enSyntax/blob/master/LICENSE.txt) license. The model is trained on the treebanks [UD English EWT](https://github.com/UniversalDependencies/UD_English-EWT) and [UD English GUM](https://github.com/UniversalDependencies/UD_English-GUM) (the genres with open texts) and is distributed under the [CC BY-SA 4.0](https://github.com/SergeyShk/enSyntax/blob/master/LICENSE-MODEL.txt) license.
