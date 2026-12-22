@@ -3,9 +3,11 @@ import os
 import pickle
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
+import time
 import weakref
 import zlib
 from pathlib import Path
@@ -69,6 +71,7 @@ def test_parse(parser):
         (3, "punct"),
     ]
     assert all(deprel in parser.relations for _, deprel in relations)
+    assert len(parser.relations) == len(set(parser.relations)) == 51
 
 
 def test_parse_empty_and_unknown_feats(parser):
@@ -669,6 +672,17 @@ def test_changed_model_file_is_reloaded(tmp_path):
     assert first.parse(WORDS, UPOS, FEATS)
 
 
+def test_model_file_is_read_once(tmp_path):
+    # Parsers of one unchanged file share the model, and the last model is kept without parsers too
+    model = tmp_path / "model.bin"
+    shutil.copyfile(MODEL, model)
+    state = model.stat()
+    expected = Parser(model).parse(WORDS, UPOS, FEATS)
+    model.write_bytes(bytes(state.st_size))
+    os.utime(model, ns=(state.st_atime_ns, state.st_mtime_ns))
+    assert Parser(model).parse(WORDS, UPOS, FEATS) == expected
+
+
 @pytest.mark.parametrize(
     ("path", "error", "message"),
     [
@@ -772,6 +786,8 @@ def test_pickle_and_copy(tmp_path, parser):
     shutil.copyfile(MODEL, model)
     custom = pickle.loads(pickle.dumps(Parser(model)))
     assert custom.path == model
+    # The path is saved as a string: Path of Python 3.13 is not read by the other versions
+    assert custom.__reduce__() == (Parser, (str(model),))
 
 
 def test_threads(parser):
@@ -787,3 +803,15 @@ def test_threads(parser):
     for thread in threads:
         thread.join()
     assert len(results) == 400 and all(results)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no SIGINT to the own process")
+def test_parse_many_is_interrupted(parser):
+    # Ctrl+C stops parsing between the chunks of sentences, long before all of them are parsed
+    sentences = [(WORDS * 5, UPOS * 5, FEATS * 5)] * 20_000
+    timer = threading.Timer(0.5, os.kill, (os.getpid(), signal.SIGINT))
+    start = time.monotonic()
+    timer.start()
+    with pytest.raises(KeyboardInterrupt):
+        parser.parse_many(sentences)
+    assert time.monotonic() - start < 5

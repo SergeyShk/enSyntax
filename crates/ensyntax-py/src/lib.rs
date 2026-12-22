@@ -708,7 +708,9 @@ impl Parser {
         slf: &Bound<'py, Self>,
     ) -> PyResult<(Bound<'py, PyAny>, Bound<'py, PyTuple>)> {
         let py = slf.py();
-        let args = PyTuple::new(py, [slf.get().path.clone().into_bound_py_any(py)?])?;
+        // A string: Path of Python 3.13 is not read by the other versions
+        let path = slf.get().path.as_deref().map(Path::as_os_str);
+        let args = PyTuple::new(py, [path.into_bound_py_any(py)?])?;
         Ok((slf.get_type().into_any(), args))
     }
 
