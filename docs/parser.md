@@ -235,7 +235,7 @@ Exceptions:
     [(2, 'nsubj'), (0, 'root'), (4, 'det'), (2, 'obj')]
     ```
 
-If the text is already split into words as in UD, with `don't` as `do` and `n't` and `park's` as `park` and `'s`, enMorph gives them the lemma and morphology in context: the first analysis of every word is the one its context model chose. An item that is not a word for enMorph, such as `f/2` or an unsplit `park's`, has no analyses; its part of speech is `X`, as in `annotate`.
+If the text is already split into words as in UD, with `don't` as `do` and `n't` and `park's` as `park` and `'s`, enMorph gives them the lemma and morphology in context: the first analysis of every word is the one its context model chose. An item that is not a word for enMorph, such as `f/2` or an unsplit `park's`, has no analyses; its part of speech is `X`, as in `annotate`. For running text, `parse_text` is more accurate: `analyze_sentence` does not see which words are written together (`company's`) and may take a possessive `'s` for a verb.
 
 === "Code"
 

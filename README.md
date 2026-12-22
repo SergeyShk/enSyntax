@@ -44,7 +44,7 @@ from ensyntax import Parser
 
 document = Parser().parse_text("She doesn't like the dog's bone.")
 for word in document.words:
-    head = document.words[word.head - 1].form if word.head else "-"
+    head = word.sentence.words[word.head - 1].form if word.head else "-"
     print(word.form, word.upos, word.deprel, head)
 # She PRON nsubj like
 # does AUX aux like
@@ -57,7 +57,7 @@ for word in document.words:
 # . PUNCT punct like
 ```
 
-`parse_text` returns the [document](https://sergeyshk.github.io/anySeg/document/) of the segmenter with the columns `lemma`, `upos`, `feats`, `head` and `deprel` filled; `document.to_conllu()` writes it in CoNLL-U. A document that has its morphology is parsed by `annotate`, and ready words with their tags by `parse` and `parse_many`; with `probs=True` they also give the probabilities of the heads and the relations.
+`parse_text` returns the [document](https://sergeyshk.github.io/anySeg/document/) of the segmenter with the columns `lemma`, `upos`, `feats`, `head` and `deprel` filled: `head` is the number of a word in its sentence starting from 1, and 0 for the root. `document.to_conllu()` writes it in CoNLL-U. A document that has its morphology is parsed by `annotate`, and ready words with their tags by `parse` and `parse_many`; with `probs=True` they also give the probabilities of the heads and the relations.
 
 The same from the command line, with CoNLL-U on the output:
 
@@ -75,7 +75,7 @@ LAS from raw text on the test parts of the UD 2.19 treebanks (official CoNLL 201
 
 | System | EWT | GUM | PUD | GENTLE | Words/s |
 | :----- | --: | --: | --: | -----: | ------: |
-| enSyntax | 84.42 | 85.87 | 84.57 | 73.27 | **29,717** |
+| enSyntax | 84.42 | 85.87 | 84.57 | 73.26 | **29,717** |
 | spaCy en_core_web_sm | 76.07 | 80.16 | 81.20 | 68.31 | 27,557 |
 | spaCy en_core_web_trf | 80.55 | 83.91 | 84.54 | 73.41 | 866 |
 | Stanza | 87.69 | 89.65 | 91.35\* | 78.13 | 1,083 |

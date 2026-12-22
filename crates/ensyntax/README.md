@@ -46,6 +46,43 @@ fn main() -> Result<(), ensyntax::Error> {
 }
 ```
 
+From text, the segmenter [anySeg](https://crates.io/crates/anyseg) and enMorph give the words, with the feature
+`anyseg` of enMorph:
+
+```toml
+[dependencies]
+enmorph = { version = "0.1", features = ["anyseg"] }
+```
+
+```rust,ignore
+use enmorph::Dictionary;
+use enmorph::anyseg::{Column, Segmenter};
+use ensyntax::{Parser, Word};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dictionary = Dictionary::bundled()?;
+    let parser = Parser::from_path("en-syntax.bin")?;
+    let mut document = Segmenter::new("en")?.segment("Cats don't bark. The girl reads a book.");
+    dictionary.annotate(&mut document)?;
+    let word = |at| {
+        let column = |name| document.column(name, at);
+        let upos = column(Column::Upos).unwrap_or("X");
+        let feats = column(Column::Feats).unwrap_or("_");
+        let word = Word::new(document.form(at), upos, feats);
+        column(Column::Lemma).map_or(word, |lemma| word.with_lemma(lemma))
+    };
+    let sentences: Vec<Vec<Word<'_>>> = (0..document.sentence_count())
+        .map(|number| document.sentence(number).words.map(word).collect())
+        .collect();
+    for (words, relations) in sentences.iter().zip(parser.parse_many(&sentences)) {
+        for (word, relation) in words.iter().zip(relations) {
+            println!("{} -> {} {}", word.form, relation.head, relation.deprel);
+        }
+    }
+    Ok(())
+}
+```
+
 The model is loaded and checked on every call of `Parser::from_path` and `Parser::from_bytes`: create the parser once
 and parse all the text with it, from several threads too.
 

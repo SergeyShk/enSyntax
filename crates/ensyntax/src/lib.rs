@@ -41,7 +41,8 @@ impl<'a> Word<'a> {
         }
     }
 
-    /// The same word with a lemma
+    /// The same word with a lemma. `_` is the lemma `_`, not its absence as in CoNLL-U: a word without a
+    /// lemma is made without this call
     #[must_use]
     pub fn with_lemma(self, lemma: &'a str) -> Self {
         Word {

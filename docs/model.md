@@ -33,7 +33,7 @@ LAS on the test parts of the UD 2.19 treebanks (the CoNLL 2018 evaluation script
 
 | Input | EWT | GUM | PUD | GENTLE |
 | :---- | --: | --: | --: | -----: |
-| Text through anySeg and enMorph | 84.42 | 85.87 | 84.57 | 73.27 |
+| Text through anySeg and enMorph | 84.42 | 85.87 | 84.57 | 73.26 |
 | Gold words with enMorph tags | 86.75 | 86.55 | 84.63 | 77.66 |
 
 The first line is what `parse_text` and the command give for raw text; the second leaves out the errors of the segmenter. EWT and GUM are the treebanks of the training, though five of the genres of GUM test - essays, fiction, letters, podcasts and how-to guides - are new to the model. PUD (sentences of news and Wikipedia) and GENTLE (eight unusual genres, from dictionary entries to poetry) are not in the training.
