@@ -21,6 +21,7 @@
   <a href="https://github.com/SergeyShk/enSyntax/actions/workflows/ci.yml"><img src="https://github.com/SergeyShk/enSyntax/actions/workflows/ci.yml/badge.svg" alt="Build"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
   <a href="https://github.com/SergeyShk/enSyntax/blob/master/LICENSE.txt"><img src="https://img.shields.io/github/license/sergeyshk/ensyntax.svg" alt="License"></a>
+  <a href="https://doi.org/10.5281/zenodo.25526604"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25526604.svg" alt="DOI"></a>
 </p>
 
 ---
@@ -136,3 +137,17 @@ Bug reports, ideas and pull requests are welcome - the [issues](https://github.c
 ## License
 
 The code is distributed under the [MIT](https://github.com/SergeyShk/enSyntax/blob/master/LICENSE.txt) license. The model is trained on the treebanks [UD English EWT](https://github.com/UniversalDependencies/UD_English-EWT) and [UD English GUM](https://github.com/UniversalDependencies/UD_English-GUM) (the genres with open texts) and is distributed under the [CC BY-SA 4.0](https://github.com/SergeyShk/enSyntax/blob/master/LICENSE-MODEL.txt) license.
+
+## Citation
+
+If you use **enSyntax** in research or software, please cite it with the following BibTeX entry: this helps the project grow and be maintained. The same metadata is in [CITATION.cff](https://github.com/SergeyShk/enSyntax/blob/master/CITATION.cff) - GitHub shows it under "Cite this repository". The Concept DOI [10.5281/zenodo.25526604](https://doi.org/10.5281/zenodo.25526604) on Zenodo points to all versions of the library; every version also has its own DOI on its Zenodo page.
+
+```bibtex
+@software{enSyntax,
+  author = {Sergey Shkarin},
+  title = {{enSyntax, a fast dependency parser for English}},
+  year = 2026,
+  doi = {10.5281/zenodo.25526604},
+  url = {https://github.com/SergeyShk/enSyntax}
+}
+```

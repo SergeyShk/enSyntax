@@ -12,4 +12,14 @@ Bug reports, ideas and pull requests are welcome - [issues](https://github.com/S
 
 ## Citation
 
-The citation metadata is in [CITATION.cff](https://github.com/SergeyShk/enSyntax/blob/master/CITATION.cff); GitHub shows it under "Cite this repository".
+If you use **enSyntax** in research or software, please cite it with the following BibTeX entry: this helps the project grow and be maintained. The same metadata is in [CITATION.cff](https://github.com/SergeyShk/enSyntax/blob/master/CITATION.cff) - GitHub shows it under "Cite this repository". The Concept DOI [10.5281/zenodo.25526604](https://doi.org/10.5281/zenodo.25526604) on Zenodo points to all versions of the library; every version also has its own DOI on its Zenodo page.
+
+```bibtex
+@software{enSyntax,
+  author = {Sergey Shkarin},
+  title = {{enSyntax, a fast dependency parser for English}},
+  year = 2026,
+  doi = {10.5281/zenodo.25526604},
+  url = {https://github.com/SergeyShk/enSyntax}
+}
+```
