@@ -40,6 +40,32 @@ def test_crate_version():
     assert crate == re.sub(r"\.dev(\d+)$", r"-dev.\1", package)
 
 
+@pytest.mark.skipif(".dev" in ensyntax.__version__, reason="the texts name the released version")
+def test_release_texts():
+    # The README of the crate and the installation page point to the model of this version, CITATION.cff
+    # gives the version to Zenodo, and nothing is left of the texts of the versions before the release
+    version = ensyntax.__version__
+    minor = version.rsplit(".", 1)[0]
+    readme = (ROOT / "crates" / "ensyntax" / "README.md").read_text(encoding="utf-8")
+    assert f'ensyntax = "{minor}"' in readme
+    installation = (ROOT / "docs" / "installation.md").read_text(encoding="utf-8")
+    for text in (readme, installation):
+        assert set(re.findall(r"enSyntax/raw/([^/]+)/", text)) == {version}
+    assert set(re.findall(r"enSyntax/blob/([^/]+)/LICENSE-MODEL", readme)) == {version}
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    assert re.search(rf"^version: {re.escape(version)}$", citation, re.M)
+    old = re.compile(
+        r"work in progress|\d\.dev(?:\d|N)|enSyntax/(?:tree|blob)/master/docs|--git ", re.I
+    )
+    pages = ["README.md", "CITATION.cff", "pyproject.toml", ".github/ISSUE_TEMPLATE/config.yml"]
+    pages += [
+        "crates/ensyntax/README.md",
+        *(f"docs/{page.name}" for page in (ROOT / "docs").glob("*.md")),
+    ]
+    found = {page: old.findall((ROOT / page).read_text(encoding="utf-8")) for page in pages}
+    assert not any(found.values()), found
+
+
 def test_model_cache_key():
     # uv rebuilds the module when the model embedded in it changes
     with (ROOT / "pyproject.toml").open("rb") as file:

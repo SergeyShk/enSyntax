@@ -46,7 +46,7 @@ ensyntax = "ensyntax.__main__:main"
 [project.urls]
 Homepage = "https://github.com/SergeyShk/enSyntax"
 Repository = "https://github.com/SergeyShk/enSyntax"
-Documentation = "https://github.com/SergeyShk/enSyntax/tree/master/docs"
+Documentation = "https://sergeyshk.github.io/enSyntax/"
 Issues = "https://github.com/SergeyShk/enSyntax/issues"
 Changelog = "https://github.com/SergeyShk/enSyntax/releases"
 

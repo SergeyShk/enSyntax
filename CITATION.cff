@@ -6,8 +6,10 @@ authors:
   - family-names: Shkarin
     given-names: Sergey
     email: kouki.sergey@gmail.com
+version: 0.1.0
+date-released: 2026-12-22
 repository-code: "https://github.com/SergeyShk/enSyntax"
-url: "https://github.com/SergeyShk/enSyntax/tree/master/docs"
+url: "https://sergeyshk.github.io/enSyntax/"
 license: MIT
 keywords:
   - english
@@ -16,4 +18,4 @@ keywords:
   - dependency parsing
   - universal dependencies
   - rust
-abstract: "enSyntax is a dependency parser of English with a Rust core and a Python API: for every word of a sentence it finds the head and the Universal Dependencies relation. Work in progress."
+abstract: "enSyntax is a dependency parser of English with a Rust core and a Python API: for every word of a sentence it finds the head and the Universal Dependencies relation. A BiLSTM over the words, their endings and the enMorph lemmas, parts of speech and features scores the heads with a biaffine scorer and builds the maximum spanning tree with one root, non-projective trees included; the relations are chosen by the pair of the dependent and its head, and the parser gives the probabilities of the head and the relation of every word. The model is trained on the UD 2.19 treebank EWT and the genres of GUM with open texts, tagged by enMorph, and its int8 weights are distributed under CC BY-SA 4.0. Raw text is split into sentences and words by the anySeg segmenter and tagged by the enMorph morphological analyzer; sentences are parsed without the GIL. The ensyntax command parses text and CoNLL-U files into CoNLL-U."
