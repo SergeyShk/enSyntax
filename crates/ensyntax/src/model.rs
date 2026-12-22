@@ -354,20 +354,33 @@ impl Model {
         }
         states
             .iter()
-            .zip(&lens)
-            .map(|(state, &n)| self.decode(state, n))
+            .zip(sentences)
+            .map(|(state, words)| self.decode(state, words))
             .collect()
     }
 
     /// Heads and relations of one sentence by the output of the BiLSTM (`n` positions, 0 - the root)
-    fn decode(&self, state: &[f32], n: usize) -> Parse {
-        let (a, r) = (self.arc_dim, self.rel_dim);
+    fn decode(&self, state: &[f32], words: &[Input<'_>]) -> Parse {
+        let (n, a, r) = (words.len() + 1, self.arc_dim, self.rel_dim);
         let dep = self.arc_dep.apply(state, n);
         let head = self.arc_head.apply(state, n);
         let mut u = vec![0.0f32; n * a];
         self.arc.apply_all(&dep, &self.arc_bias, &mut u);
         let score = |i: usize, j: usize| dot(&u[i * a..(i + 1) * a], &head[j * a..(j + 1) * a]);
-        let (heads, head_probs) = tree::heads(n, &score);
+        let (mut heads, mut head_probs) = tree::heads(n, &score);
+        // `John's mother's house`: the training data has no chains of possessives, and the model gives
+        // the second marker to the first noun
+        for (i, first) in second_markers(words, &heads) {
+            let best = (first + 1..i).fold(first + 1, |best, h| {
+                if score(i, h) > score(i, best) {
+                    h
+                } else {
+                    best
+                }
+            });
+            head_probs[i] *= (score(i, best) - score(i, heads[i])).exp();
+            heads[i] = best;
+        }
         let rel_dep = self.rel_dep.apply(state, n);
         let rel_head = self.rel_head.apply(state, n);
         let mut pairs = vec![0.0f32; (n - 1) * 2 * r];
@@ -403,6 +416,22 @@ impl Model {
             })
             .collect()
     }
+}
+
+/// Possessive markers (`'s`, `'`) with the head that already has a marker between them: the position of
+/// the marker and of the earlier one
+fn second_markers(words: &[Input<'_>], heads: &[usize]) -> Vec<(usize, usize)> {
+    let marker = |i: usize| {
+        words[i - 1].upos == "PART"
+            && matches!(words[i - 1].form, "'s" | "’s" | "'S" | "’S" | "'" | "’")
+    };
+    (3..heads.len())
+        .filter(|&i| marker(i) && 0 < heads[i] && heads[i] < i - 2 && !heads.contains(&i))
+        .filter_map(|i| {
+            let first = (heads[i] + 1..i - 1).rfind(|&j| marker(j) && heads[j] == heads[i])?;
+            Some((i, first))
+        })
+        .collect()
 }
 
 /// Probability of the relation `label` - softmax of the scores of the relations without `skip` (the

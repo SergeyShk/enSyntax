@@ -25,7 +25,7 @@ pub struct Word<'a> {
     /// UD part of speech (`NOUN`, `VERB`, ...), one of the 17 in capitals; a part of speech unknown to the
     /// model is parsed as `X`
     pub upos: &'a str,
-    /// UD features in the CoNLL-U notation: `Gender=Fem|Number=Sing`; `_` or an empty string - no features
+    /// UD features in the CoNLL-U notation: `Number=Sing|Person=3`; `_` or an empty string - no features
     pub feats: &'a str,
 }
 
@@ -63,7 +63,7 @@ pub struct Relation<'p> {
     /// Number of the relation in [`Parser::relations`]
     pub label: usize,
     /// Probability of the head by the model, from 0 to 1: softmax of the scores of all head candidates of
-    /// the word (in sentences longer than 256 words, of 64 words on each side, the root and the head
+    /// the word (in sentences longer than 160 words, of 32 words on each side, the root and the head
     /// given by the assembly of the tree)
     pub head_prob: f32,
     /// Probability of the relation with this head, from 0 to 1: softmax of the scores of the relations

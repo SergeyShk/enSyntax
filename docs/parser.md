@@ -335,7 +335,7 @@ The head of `telescope` is `saw` with probability 0.79: the telescope may still 
 
 ## The parse tree { #tree }
 
-Every word has one head, a sentence has one root, and there are no cycles; non-projective trees (crossing relations) are allowed. The parser picks the tree with the highest sum of head scores (the Chu - Liu - Edmonds algorithm). In a sentence longer than 256 words - a text without punctuation, for example, which the segmenter does not split - the head of a word is looked for among 64 words on each side and the root, and the parsing time and memory grow linearly with the length. The relations come with subtypes, as in the UD annotation of EWT (`nsubj:pass`, `nmod:poss`, `acl:relcl`).
+Every word has one head, a sentence has one root, and there are no cycles; non-projective trees (crossing relations) are allowed. The parser picks the tree with the highest sum of head scores (the Chu - Liu - Edmonds algorithm). In a sentence longer than 160 words - a text without punctuation, for example, which the segmenter does not split - the head of a word is looked for among 32 words on each side and the root, and the parsing time and memory grow linearly with the length. The relations come with subtypes, as in the UD annotation of EWT (`nsubj:pass`, `nmod:poss`, `acl:relcl`).
 
 ## Threads and processes { #threads }
 

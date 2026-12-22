@@ -131,8 +131,26 @@ def test_root_relation_only_at_root(parser):
         )
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("John's mother's house is old.", [1, 3]),
+        ("My sister's friend's car broke down.", [2, 4]),
+        ("I met my boss's brother's wife's lawyer.", [4, 6, 8]),
+        ("The dog's bone and the cat's toy are here.", [2, 7]),
+    ],
+)
+def test_possessive_chain(parser, text, expected):
+    document, probs = parser.parse_text(text, probs=True)
+    markers = [word for word in document.words if word.form == "'s"]
+    assert [word.head for word in markers] == expected
+    assert {word.deprel for word in markers} == {"case"}
+    assert all(0 < probs[word.index][0] <= 1 for word in markers)
+    assert is_tree(sentence_relations(document)[0])
+
+
 def test_long_sentence(parser):
-    # A sentence longer than 256 words: the head is looked for in a window, the time grows linearly
+    # A sentence longer than 160 words: the head is looked for in a window, the time grows linearly
     words = ["the", "girl", "reads", "a", "book", "and", "the", "boy", "eats", "bread"] * 400
     upos = ["DET", "NOUN", "VERB", "DET", "NOUN", "CCONJ", "DET", "NOUN", "VERB", "NOUN"] * 400
     relations = parser.parse(words, upos, [None] * 4000)
