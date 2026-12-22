@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1034 333" width="1034" height="333" font-family="PT Sans, Source Sans Pro, Arial, sans-serif" role="img">
+<rect width="1034" height="333" rx="12" fill="white"/>
+<g transform="translate(0,273)">
+<path fill="none" stroke="#2e7d32" stroke-width="2.5" d="M663.2 -253.0L663.2 -18"/>
+<path d="M656.2 -19.2L670.2 -19.2L663.2 -8.0Z" fill="#2e7d32"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M306.1 -8C312.1 -84.0 208.4 -84.0 208.4 -17"/>
+<path d="M201.4 -19.2L215.4 -19.2L208.4 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M318.1 -8C312.1 -84.0 426.5 -84.0 426.5 -17"/>
+<path d="M419.5 -19.2L433.5 -19.2L426.5 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M657.2 -8C663.2 -84.0 540.9 -84.0 540.9 -17"/>
+<path d="M533.9 -19.2L547.9 -19.2L540.9 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M886.7 -8C892.7 -84.0 819.7 -84.0 819.7 -17"/>
+<path d="M812.7 -19.2L826.7 -19.2L819.7 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M534.9 -8C540.9 -130.0 312.1 -130.0 312.1 -17"/>
+<path d="M305.1 -19.2L319.1 -19.2L312.1 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M886.7 -8C892.7 -130.0 750.7 -130.0 750.7 -17"/>
+<path d="M743.7 -19.2L757.7 -19.2L750.7 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M669.2 -8C663.2 -176.0 892.7 -176.0 892.7 -17"/>
+<path d="M885.7 -19.2L899.7 -19.2L892.7 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M669.2 -8C663.2 -222.0 969.0 -222.0 969.0 -17"/>
+<path d="M962.0 -19.2L976.0 -19.2L969.0 -8.0Z" fill="#66bb6a"/>
+<path fill="none" stroke="#66bb6a" stroke-width="2.5" d="M657.2 -8C663.2 -268.0 98.4 -268.0 98.4 -17"/>
+<path d="M91.4 -19.2L105.4 -19.2L98.4 -8.0Z" fill="#66bb6a"/>
+<rect x="216.8" y="-85.0" width="86.8" height="30" rx="5" fill="white"/>
+<text x="260.2" y="-71.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">determiner</text>
+<text x="260.2" y="-59.0" font-size="10" fill="#6b6b6b" text-anchor="middle">det</text>
+<rect x="322.3" y="-85.0" width="94.1" height="30" rx="5" fill="white"/>
+<text x="369.3" y="-71.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">case marker</text>
+<text x="369.3" y="-59.0" font-size="10" fill="#6b6b6b" text-anchor="middle">case</text>
+<rect x="569.6" y="-85.0" width="65.0" height="30" rx="5" fill="white"/>
+<text x="602.0" y="-71.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">subject</text>
+<text x="602.0" y="-59.0" font-size="10" fill="#6b6b6b" text-anchor="middle">nsubj</text>
+<rect x="820.1" y="-85.0" width="72.2" height="30" rx="5" fill="white"/>
+<text x="856.2" y="-71.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">modifier</text>
+<text x="856.2" y="-59.0" font-size="10" fill="#6b6b6b" text-anchor="middle">amod</text>
+<rect x="386.8" y="-119.5" width="79.5" height="30" rx="5" fill="white"/>
+<text x="426.5" y="-105.5" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">possessor</text>
+<text x="426.5" y="-93.5" font-size="10" fill="#6b6b6b" text-anchor="middle">nmod:poss</text>
+<rect x="778.3" y="-119.5" width="86.8" height="30" rx="5" fill="white"/>
+<text x="821.7" y="-105.5" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">determiner</text>
+<text x="821.7" y="-93.5" font-size="10" fill="#6b6b6b" text-anchor="middle">det</text>
+<rect x="723.6" y="-154.0" width="108.6" height="30" rx="5" fill="white"/>
+<text x="777.9" y="-140.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">direct object</text>
+<text x="777.9" y="-128.0" font-size="10" fill="#6b6b6b" text-anchor="middle">obj</text>
+<rect x="769.0" y="-188.5" width="94.1" height="30" rx="5" fill="white"/>
+<text x="816.1" y="-174.5" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">punctuation</text>
+<text x="816.1" y="-162.5" font-size="10" fill="#6b6b6b" text-anchor="middle">punct</text>
+<rect x="311.9" y="-223.0" width="137.8" height="30" rx="5" fill="white"/>
+<text x="380.8" y="-209.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="middle">adverbial of time</text>
+<text x="380.8" y="-197.0" font-size="10" fill="#6b6b6b" text-anchor="middle">obl:unmarked</text>
+<text x="673.2" y="-243.0" font-size="13" fill="#2e7d32" font-weight="bold" text-anchor="start">predicate</text>
+<text x="98.4" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">Yesterday</text>
+<text x="98.4" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">noun</text>
+<text x="208.4" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">the</text>
+<text x="208.4" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">det.</text>
+<text x="312.1" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">neighbor</text>
+<text x="312.1" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">noun</text>
+<text x="426.5" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">'s</text>
+<text x="426.5" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">particle</text>
+<text x="540.9" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">daughter</text>
+<text x="540.9" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">noun</text>
+<text x="663.2" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">bought</text>
+<text x="663.2" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">verb</text>
+<text x="750.7" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">a</text>
+<text x="750.7" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">det.</text>
+<text x="819.7" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">new</text>
+<text x="819.7" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">adj.</text>
+<text x="892.7" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">car</text>
+<text x="892.7" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">noun</text>
+<text x="969.0" y="20.0" font-size="22" fill="#212121" font-weight="bold" text-anchor="middle">.</text>
+<text x="969.0" y="40.0" font-size="13" fill="#6b6b6b" text-anchor="middle">punct.</text>
+</g>
+</svg>
