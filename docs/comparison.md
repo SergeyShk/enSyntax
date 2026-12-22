@@ -1,6 +1,6 @@
 # Comparison
 
-From raw text enSyntax parses more accurately than UDPipe 1 and the spaCy models without a transformer on all four test sets, by 3.0-12.4 LAS points. spaCy `en_core_web_trf`, with a transformer, is 2.0-3.9 points behind on EWT and GUM and level on PUD and GENTLE, but this gap comes from the difference of its annotation: on the relations that both annotations have, it is 0.9-3.3 points ahead of enSyntax on all four sets. The models of Stanza are more accurate: Stanza ewt, trained on EWT alone, by 1.0-3.3 points, the default one by 3.3-4.9 and Stanza accurate, with a transformer, by 6.8-11.3 (without PUD, which these two have in their training data). At the same time enSyntax parses 30 thousand words per second in one thread together with the enMorph tags - 8-14 % faster than the spaCy models without a transformer, 5.6 times faster than UDPipe 1, 27 times faster than Stanza and 34 times faster than spaCy `en_core_web_trf` - loads in 0.04 s and needs 103 MB of memory, 4.6 times less than the smallest spaCy model.
+From raw text enSyntax parses more accurately than UDPipe 1 and the spaCy models without a transformer on all four test sets, by 3.0-12.4 LAS points. spaCy `en_core_web_trf`, with a transformer, is 2.0-3.9 points behind on EWT and GUM and level on PUD and GENTLE, but this gap comes from the difference of its annotation: on the relations that both annotations have, it is 0.9-3.3 points ahead of enSyntax on all four sets. The models of Stanza are more accurate: Stanza ewt, trained on EWT alone, by 1.0-3.3 points, the default one by 3.3-4.9 and Stanza accurate, with a transformer, by 6.8-11.3 (without PUD, which these two have in their training data). At the same time enSyntax parses 30 thousand words per second in one thread together with the enMorph tags - 9-14 % faster than the spaCy models without a transformer, 5.6 times faster than UDPipe 1, 28 times faster than Stanza and 35 times faster than spaCy `en_core_web_trf` - loads in 0.01 s and needs 104 MB of memory, 4.6 times less than the smallest spaCy model.
 
 ## Quality { #quality }
 
@@ -92,19 +92,19 @@ Parsing the gold words of EWT test (25,094 words) in one thread without loading;
 
 | System | Words/s | Loading, s | Memory, MB |
 | :----- | ------: | ---------: | ---------: |
-| enSyntax | **29,717** | **0.04** | **103** |
-| spaCy en_core_web_sm | 27,557 | 1.51 | 480 |
-| spaCy en_core_web_md | 26,109 | 1.61 | 720 |
-| spaCy en_core_web_lg | 26,375 | 1.73 | 1,090 |
-| spaCy en_core_web_trf | 866 | 2.15 | 3,858 |
-| Stanza | 1,083 | 2.24 | 8,001 |
-| Stanza ewt | 1,093 | 2.14 | 6,680 |
-| Stanza accurate | 127 | 4.43 | 8,962 |
-| UDPipe 1 | 5,317 | 0.66 | 198 |
+| enSyntax | **30,336** | **0.01** | **104** |
+| spaCy en_core_web_sm | 27,847 | 1.87 | 478 |
+| spaCy en_core_web_md | 26,720 | 1.66 | 720 |
+| spaCy en_core_web_lg | 26,600 | 1.76 | 1,090 |
+| spaCy en_core_web_trf | 868 | 2.16 | 3,860 |
+| Stanza | 1,084 | 2.33 | 8,036 |
+| Stanza ewt | 1,098 | 2.59 | 6,661 |
+| Stanza accurate | 128 | 4.41 | 8,815 |
+| UDPipe 1 | 5,408 | 0.65 | 198 |
 
-spaCy gets the words as a ready `Doc`, enSyntax as an anySeg document, and both tag them before parsing. The systems were measured in turn in three rounds, and the table has the fastest one and the shortest loading; the speeds of the rounds of a system differ by no more than 6 %. The computer is an Apple M3 Pro with macOS 26 and other applications running: the 1-minute load average was below 4 before every measurement. Stanza accurate was measured on the first 5,003 words, so its memory does not compare with the others, which got the whole set in one call.
+spaCy gets the words as a ready `Doc`, enSyntax as an anySeg document, and both tag them before parsing. The systems were measured in turn in three rounds, and the table has the fastest one and the shortest loading. The speeds of the rounds differ by 3 % for enSyntax, by up to 18 % for the spaCy models without a transformer and by no more than 9 % for the others; enSyntax loads in 0.04 s on the first start after a pause. The computer is an Apple M3 Pro with macOS 26 and other applications running: the 1-minute load average was below 4 before every measurement. Stanza accurate was measured on the first 5,003 words, so its memory does not compare with the others, which got the whole set in one call.
 
-Models with a transformer are slower on EWT, where the sentences are shorter and vary more in length: on the gold words of PUD, measured apart with the same code, spaCy `en_core_web_trf` parses 1,761 words per second and Stanza accurate 256 (the first 5,021 words), while the speed of enSyntax is almost the same, 30,713.
+Models with a transformer are slower on EWT, where the sentences are shorter and vary more in length: on the gold words of PUD, measured apart with the same code, spaCy `en_core_web_trf` parses 1,761 words per second and Stanza accurate 256 (the first 5,021 words), while the speed of enSyntax is almost the same, 31,315.
 
 ## How to reproduce { #reproduce }
 

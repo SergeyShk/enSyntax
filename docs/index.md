@@ -4,9 +4,6 @@
 
 **enSyntax** is a dependency parser of English: a Rust core with a Python API. For every word of a sentence the parser finds its head and the relation between them in the [Universal Dependencies](https://universaldependencies.org/) annotation. The [anySeg](https://sergeyshk.github.io/anySeg/) segmenter splits the text into sentences and words, and the [enMorph](https://sergeyshk.github.io/enMorph/) morphological analyzer gives the lemmas, parts of speech and features.
 
-!!! warning "Work in progress"
-    Versions `0.1.0.devN` are published on TestPyPI.
-
 ## Features
 
 <div class="grid cards" markdown>
@@ -53,10 +50,10 @@ A sentence goes through three steps: the anySeg segmenter splits the text into t
 
 ## Installation
 
-Python 3.11 or newer is required. Pre-release versions are published only on TestPyPI:
+Python 3.11 or newer is required:
 
 ``` bash
-pip install --index-url https://test.pypi.org/simple/ --pre ensyntax
+pip install ensyntax
 ```
 
 Prebuilt wheels, building from source and the Rust crate are described on the [Installation](installation.md) page.

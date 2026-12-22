@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ensyntax"
-version = "0.1.0.dev4"
+version = "0.1.0"
 description = "Fast English dependency parser written in Rust with a Python API"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -46,7 +46,7 @@ ensyntax = "ensyntax.__main__:main"
 [project.urls]
 Homepage = "https://github.com/SergeyShk/enSyntax"
 Repository = "https://github.com/SergeyShk/enSyntax"
-Documentation = "https://github.com/SergeyShk/enSyntax/tree/master/docs"
+Documentation = "https://sergeyshk.github.io/enSyntax/"
 Issues = "https://github.com/SergeyShk/enSyntax/issues"
 Changelog = "https://github.com/SergeyShk/enSyntax/releases"
 
