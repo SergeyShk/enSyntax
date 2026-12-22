@@ -66,6 +66,10 @@ cache-keys = [
     { file = "data/en-syntax.bin" },
 ]
 
+[tool.uv.dependency-groups]
+# New pymdown-extensions require Python 3.11.5: otherwise the lock keeps two versions and dependabot does not update them
+docs = { requires-python = ">=3.11.5" }
+
 [dependency-groups]
 test = ["pytest>=8.3", "pytest-cov>=6.0"]
 lint = ["mypy>=1.14", "pre-commit>=4.0", "ruff>=0.9"]

@@ -324,6 +324,8 @@ jobs:
       - name: Check distribution
         run: |
           uvx twine@7.0.0 check --strict dist/*
+          count="$(ls dist/*.whl | wc -l)"
+          [ "$count" -eq 24 ] || { echo "Expected 24 wheels, got $count"; exit 1; }
           ls -l dist
           sha256sum dist/*
 
@@ -346,11 +348,23 @@ jobs:
         with:
           version: "0.13.5"
           enable-cache: false
+      # Wheels are not reproducible byte for byte, and the index rejects a file with the same name:
+      # a rerun uploads only the files that are not on the index yet
       - name: Publish distribution
-        run: uv publish --publish-url https://test.pypi.org/legacy/ --trusted-publishing always dist/*
+        run: |
+          uploaded="$(curl -sf "https://test.pypi.org/pypi/ensyntax/$GITHUB_REF_NAME/json" | jq -r '.urls[].filename' || true)"
+          files=()
+          for file in dist/*; do
+            grep -qxF "$(basename "$file")" <<< "$uploaded" || files+=("$file")
+          done
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "ensyntax $GITHUB_REF_NAME is already on TestPyPI"
+            exit 0
+          fi
+          uv publish --publish-url https://test.pypi.org/legacy/ --trusted-publishing always "${files[@]}"
 
   pypi:
-    # Versions 0.1.0.devN go only to TestPyPI
+    # Versions X.Y.Z.devN go only to TestPyPI
     if: github.event_name == 'push' && !contains(github.ref_name, '.dev')
     needs: testpypi
     runs-on: ubuntu-latest
@@ -372,8 +386,19 @@ jobs:
         with:
           version: "0.13.5"
           enable-cache: false
+      # A rerun uploads only the files that are not on PyPI yet, as on TestPyPI
       - name: Publish distribution
-        run: uv publish --trusted-publishing always dist/*
+        run: |
+          uploaded="$(curl -sf "https://pypi.org/pypi/ensyntax/$GITHUB_REF_NAME/json" | jq -r '.urls[].filename' || true)"
+          files=()
+          for file in dist/*; do
+            grep -qxF "$(basename "$file")" <<< "$uploaded" || files+=("$file")
+          done
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "ensyntax $GITHUB_REF_NAME is already on PyPI"
+            exit 0
+          fi
+          uv publish --trusted-publishing always "${files[@]}"
 
   crates:
     if: github.event_name == 'push' && !contains(github.ref_name, '.dev')
@@ -392,18 +417,22 @@ jobs:
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
-      - name: Authenticate
-        id: auth
-        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
-      # A published version is left out: the first version of the crate is published by hand, before
-      # its trusted publisher can be set up on crates.io
-      - name: Publish crate
+      # A published version is skipped before authenticating: authentication fails while the crate has
+      # no trusted publisher on crates.io, and its first version is published by hand
+      - name: Check crates.io
+        id: index
         run: |
           version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "ensyntax") | .version')"
           if curl -sf "https://index.crates.io/en/sy/ensyntax" | grep -qF "\"vers\":\"$version\""; then
             echo "ensyntax $version is already on crates.io"
-          else
-            cargo publish --locked -p ensyntax
+            echo "published=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Authenticate
+        id: auth
+        if: steps.index.outputs.published != 'true'
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish crate
+        if: steps.index.outputs.published != 'true'
+        run: cargo publish --locked -p ensyntax
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

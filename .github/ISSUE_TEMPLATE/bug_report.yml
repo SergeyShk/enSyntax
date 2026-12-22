@@ -21,8 +21,8 @@ body:
     id: version
     attributes:
       label: enSyntax version
-      description: "`python -c \"import ensyntax; print(ensyntax.__version__)\"`"
-      placeholder: "0.1.0"
+      description: "The output of `ensyntax -V`: the versions of enSyntax, anySeg and enMorph"
+      placeholder: "ensyntax 0.1.0 (anyseg 0.7.0, enmorph 0.1.0)"
     validations:
       required: true
   - type: input

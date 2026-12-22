@@ -4,7 +4,7 @@ Bug reports, ideas and pull requests are welcome.
 
 ## Reporting a bug or proposing an idea
 
-Open an [issue](https://github.com/SergeyShk/enSyntax/issues/new/choose) using a template. A bug report needs the sentences or the code that reproduce it, the expected and actual result, and the versions of enSyntax, Python and the OS. An idea needs the task you are solving and why the current features are not enough.
+Open an [issue](https://github.com/SergeyShk/enSyntax/issues/new/choose) using a template. A bug report needs the sentences or the code that reproduce it, the expected and actual result, the output of `ensyntax -V` (the versions of enSyntax, anySeg and enMorph) and the versions of Python and the OS. An idea needs the task you are solving and why the current features are not enough.
 
 ## Development environment
 
@@ -58,4 +58,4 @@ The pull request description answers two questions: what was done and why. If it
 
 The sdist is made of the files tracked by git (`sdist-generator = "git"`), so that `maturin build --locked` works on it with all the members of the workspace in place. It can only be made inside a git checkout: `uv build` and `python -m build` fail on an unpacked source archive, while `pip install` and `maturin build` of the sdist work anywhere.
 
-The version lives in `pyproject.toml` and `Cargo.toml`, changed together; `tests/test_package.py` checks that they match. Releases are made through GitHub Releases, changes are described in the release notes, there is no separate CHANGELOG file.
+The version lives in `pyproject.toml` and `Cargo.toml`, changed together; `tests/test_package.py` checks that they match. A version tag runs `publish.yml`: wheels and sources are built once, checked on every platform and published on TestPyPI, and a version without `.devN` then goes to PyPI and the crate to crates.io. If publishing stops halfway, rerun it: the files already accepted and the published crate are skipped. Releases are made through GitHub Releases, changes are described in the release notes, there is no separate CHANGELOG file.

@@ -3,18 +3,29 @@ Universal Dependencies treebanks, release 2.19 (https://universaldependencies.or
 
 - UD_English-EWT (https://github.com/UniversalDependencies/UD_English-EWT), licensed under the
   Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0). The treebank
-  annotates the text of the English Web Treebank:
+  annotates the text of the English Web Treebank (LDC2012T13). The annotations are © 2013-2021 by
+  The Board of Trustees of The Leland Stanford Junior University; portions of the texts may be
+  © 2012 Google Inc., © 2011 Yahoo! Inc., © 2012 Trustees of the University of Pennsylvania and/or
+  © other original authors:
 
     Silveira, N., T. Dozat, M.-C. de Marneffe, S. Bowman, M. Connor, J. Bauer, C. D. Manning (2014).
     A Gold Standard Dependency Corpus for English. Proceedings of the Ninth International Conference
     on Language Resources and Evaluation (LREC 2014). Reykjavik, Iceland.
 
 - UD_English-GUM (https://github.com/UniversalDependencies/UD_English-GUM), the genres academic, bio,
-  conversation, court, interview, news, speech, textbook, vlog and voyage only: the annotations of
-  GUM are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), and
-  the texts of these genres under CC BY, CC BY-SA 3.0 or are in the public domain. The texts of the
-  other genres of GUM (essay, fiction, letter, podcast, whow) are not used. GUM is made by the
-  students and the team of Amir Zeldes at Georgetown University:
+  conversation, court, interview, news, speech, textbook, vlog and voyage only. By the licenses of
+  the corpus (https://github.com/amir-zeldes/gum/blob/master/LICENSE.md) and of the treebank, all the
+  annotations of GUM are licensed under the Creative Commons Attribution 4.0 International License
+  (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), and the texts have licenses of their
+  own: bio (Wikipedia) and voyage (Wikivoyage) - CC BY-SA 3.0
+  (https://creativecommons.org/licenses/by-sa/3.0/), interview and news (Wikinews) - CC BY 2.5
+  (https://creativecommons.org/licenses/by/2.5/), academic and court - CC BY 4.0, textbook
+  (OpenStax), vlog and conversation (the Santa Barbara Corpus of Spoken American English) - CC BY,
+  speech - the public domain; the source of every text is in the metadata of the treebank. The
+  treebank as a whole is released under CC BY-NC-SA 4.0 because of its other genres (essay, fiction,
+  letter, podcast, whow), which are not used. GUM is made by the students and the
+  team of Amir Zeldes at Georgetown University, and its annotators are listed at
+  https://gucorpling.org/gum/:
 
     Zeldes, A. (2017). The GUM Corpus: Creating Multilayer Resources in the Classroom. Language
     Resources and Evaluation 51(3), 581-612.
