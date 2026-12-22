@@ -8,7 +8,8 @@ Fast English dependency parser written in Rust, the core of the
   morphological analyzer [enMorph](https://crates.io/crates/enmorph); the output is the number of the head of every word
   (0 for the root) and its relation.
 - The model is a BiLSTM over the words, their lemmas, endings and tags; the heads come from a biaffine score and the tree of the
-  maximum weight with one root (non-projective trees too), the relations from the pair "dependent - head". In degenerate
+  maximum weight with one root (non-projective trees too), the relations from the pair "dependent - head". A rule then
+  gives every `'s` in a chain of possessives (`John's mother's house`) its own noun, with a low `head_prob`. In degenerate
   sentences (more than 16 cycles or 8 root candidates among the best heads) and in sentences longer than 160 words the
   tree is assembled faster: the extra roots and the nodes of cycles are attached to the best root; in long sentences the
   head is looked for among 32 words on each side and the root, and the time grows linearly with the length.

@@ -140,6 +140,8 @@ def test_root_relation_only_at_root(parser):
         ("John's mother's house is old.", [1, 3]),
         ("My sister's friend's car broke down.", [2, 4]),
         ("I met my boss's brother's wife's lawyer.", [4, 6, 8]),
+        ("We talked about the owner's mother's doctor's house yesterday.", [5, 7, 9]),
+        ("I saw Ms. Lee's friend's dog's house yesterday.", [4, 6, 8]),
         ("The dog's bone and the cat's toy are here.", [2, 7]),
     ],
 )
