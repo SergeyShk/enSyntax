@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ensyntax"
-version = "0.1.0.dev3"
+version = "0.1.0.dev4"
 description = "Fast English dependency parser written in Rust with a Python API"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -65,6 +65,10 @@ cache-keys = [
     { file = "crates/**/*.rs" },
     { file = "data/en-syntax.bin" },
 ]
+
+[tool.uv.dependency-groups]
+# New pymdown-extensions require Python 3.11.5: otherwise the lock keeps two versions and dependabot does not update them
+docs = { requires-python = ">=3.11.5" }
 
 [dependency-groups]
 test = ["pytest>=8.3", "pytest-cov>=6.0"]

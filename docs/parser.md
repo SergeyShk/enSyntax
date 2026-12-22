@@ -235,7 +235,7 @@ Exceptions:
     [(2, 'nsubj'), (0, 'root'), (4, 'det'), (2, 'obj')]
     ```
 
-If the text is already split into words as in UD, with `don't` as `do` and `n't` and `park's` as `park` and `'s`, enMorph gives them the lemma and morphology in context: the first analysis of every word is the one its context model chose. An item that is not a word for enMorph, such as `f/2` or an unsplit `park's`, has no analyses; its part of speech is `X`, as in `annotate`.
+If the text is already split into words as in UD, with `don't` as `do` and `n't` and `park's` as `park` and `'s`, enMorph gives them the lemma and morphology in context: the first analysis of every word is the one its context model chose. An item that is not a word for enMorph, such as `f/2` or an unsplit `park's`, has no analyses; its part of speech is `X`, as in `annotate`. For running text, `parse_text` is more accurate: `analyze_sentence` does not see which words are written together (`company's`) and may take a possessive `'s` for a verb.
 
 === "Code"
 
@@ -335,7 +335,7 @@ The head of `telescope` is `saw` with probability 0.79: the telescope may still 
 
 ## The parse tree { #tree }
 
-Every word has one head, a sentence has one root, and there are no cycles; non-projective trees (crossing relations) are allowed. The parser picks the tree with the highest sum of head scores (the Chu - Liu - Edmonds algorithm). In a sentence longer than 256 words - a text without punctuation, for example, which the segmenter does not split - the head of a word is looked for among 64 words on each side and the root, and the parsing time and memory grow linearly with the length. The relations come with subtypes, as in the UD annotation of EWT (`nsubj:pass`, `nmod:poss`, `acl:relcl`).
+Every word has one head, a sentence has one root, and there are no cycles; non-projective trees (crossing relations) are allowed. The parser picks the tree with the highest sum of head scores (the Chu - Liu - Edmonds algorithm). One rule corrects it: in a chain of possessives (`John's mother's house`) every `'s` goes to its own noun. The model gives such a head a low probability, so the `head_prob` of a corrected `'s` is low although the head is right. In a sentence longer than 160 words - a text without punctuation, for example, which the segmenter does not split - the head of a word is looked for among 32 words on each side and the root, and the parsing time and memory grow linearly with the length. The relations come with subtypes, as in the UD annotation of EWT (`nsubj:pass`, `nmod:poss`, `acl:relcl`).
 
 ## Threads and processes { #threads }
 

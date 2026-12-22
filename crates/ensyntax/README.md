@@ -8,10 +8,11 @@ Fast English dependency parser written in Rust, the core of the
   morphological analyzer [enMorph](https://crates.io/crates/enmorph); the output is the number of the head of every word
   (0 for the root) and its relation.
 - The model is a BiLSTM over the words, their lemmas, endings and tags; the heads come from a biaffine score and the tree of the
-  maximum weight with one root (non-projective trees too), the relations from the pair "dependent - head". In degenerate
-  sentences (more than 16 cycles or 8 root candidates among the best heads) and in sentences longer than 256 words the
+  maximum weight with one root (non-projective trees too), the relations from the pair "dependent - head". A rule then
+  gives every `'s` in a chain of possessives (`John's mother's house`) its own noun, with a low `head_prob`. In degenerate
+  sentences (more than 16 cycles or 8 root candidates among the best heads) and in sentences longer than 160 words the
   tree is assembled faster: the extra roots and the nodes of cycles are attached to the best root; in long sentences the
-  head is looked for among 64 words on each side and the root, and the time grows linearly with the length.
+  head is looked for among 32 words on each side and the root, and the time grows linearly with the length.
 - The part of speech is one of the 17 UD parts of speech in capitals (an unknown one is parsed as `X`), the features are
   in the CoNLL-U notation, the lemma is given by `Word::with_lemma` (a word without it is parsed as one with a lemma
   unknown to the model). A `Relation` has the head, the relation, its number in `Parser::relations` and the
@@ -41,6 +42,43 @@ fn main() -> Result<(), ensyntax::Error> {
     ];
     for (word, relation) in words.iter().zip(parser.parse(&words)) {
         println!("{} -> {} {}", word.form, relation.head, relation.deprel);
+    }
+    Ok(())
+}
+```
+
+From text, the segmenter [anySeg](https://crates.io/crates/anyseg) and enMorph give the words, with the feature
+`anyseg` of enMorph:
+
+```toml
+[dependencies]
+enmorph = { version = "0.1", features = ["anyseg"] }
+```
+
+```rust,ignore
+use enmorph::Dictionary;
+use enmorph::anyseg::{Column, Segmenter};
+use ensyntax::{Parser, Word};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let dictionary = Dictionary::bundled()?;
+    let parser = Parser::from_path("en-syntax.bin")?;
+    let mut document = Segmenter::new("en")?.segment("Cats don't bark. The girl reads a book.");
+    dictionary.annotate(&mut document)?;
+    let word = |at| {
+        let column = |name| document.column(name, at);
+        let upos = column(Column::Upos).unwrap_or("X");
+        let feats = column(Column::Feats).unwrap_or("_");
+        let word = Word::new(document.form(at), upos, feats);
+        column(Column::Lemma).map_or(word, |lemma| word.with_lemma(lemma))
+    };
+    let sentences: Vec<Vec<Word<'_>>> = (0..document.sentence_count())
+        .map(|number| document.sentence(number).words.map(word).collect())
+        .collect();
+    for (words, relations) in sentences.iter().zip(parser.parse_many(&sentences)) {
+        for (word, relation) in words.iter().zip(relations) {
+            println!("{} -> {} {}", word.form, relation.head, relation.deprel);
+        }
     }
     Ok(())
 }

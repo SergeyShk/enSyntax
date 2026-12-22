@@ -6,7 +6,7 @@ The package model is built into the extension module: no weights file is needed,
 
 - **Word input** - the form and the lemma in lowercase, the endings of 1 to 4 letters, the UD part of speech and the features; the lemma, the part of speech and the features are those enMorph gives in context.
 - **Encoder** - a bidirectional LSTM, two layers of 128 per direction: every word sees the whole sentence.
-- **Heads** - a biaffine score of every pair "word - head candidate" and the tree with the highest sum of scores and one root (the Chu - Liu - Edmonds algorithm), so non-projective trees are possible too.
+- **Heads** - a biaffine score of every pair "word - head candidate" and the tree with the highest sum of scores and one root (the Chu - Liu - Edmonds algorithm), so non-projective trees are possible too. The markers in chains of possessives (`John's mother's house`) are then corrected by a [rule](parser.md#tree).
 - **Relations** - a linear score of the pair "dependent - head" for 51 UD relations with subtypes.
 - **Treebank** - in training a word also has the marker of the treebank of its sentence, so the conventions of EWT and GUM do not mix. The package model parses every text as EWT.
 - **Weights** - 2.5 million parameters in int8; the file is 3.0 MB with the vocabularies of forms, lemmas and endings.
@@ -33,7 +33,7 @@ LAS on the test parts of the UD 2.19 treebanks (the CoNLL 2018 evaluation script
 
 | Input | EWT | GUM | PUD | GENTLE |
 | :---- | --: | --: | --: | -----: |
-| Text through anySeg and enMorph | 84.42 | 85.87 | 84.57 | 73.27 |
+| Text through anySeg and enMorph | 84.42 | 85.87 | 84.57 | 73.26 |
 | Gold words with enMorph tags | 86.75 | 86.55 | 84.63 | 77.66 |
 
 The first line is what `parse_text` and the command give for raw text; the second leaves out the errors of the segmenter. EWT and GUM are the treebanks of the training, though five of the genres of GUM test - essays, fiction, letters, podcasts and how-to guides - are new to the model. PUD (sentences of news and Wikipedia) and GENTLE (eight unusual genres, from dictionary entries to poetry) are not in the training.

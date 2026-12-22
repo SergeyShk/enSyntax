@@ -79,7 +79,7 @@ Prebuilt wheels, building from source and the Rust crate are described on the [I
     [('She', 4, 'nsubj'), ('does', 4, 'aux'), ("n't", 4, 'advmod'), ('like', 0, 'root'), ('the', 6, 'det'), ('dog', 8, 'nmod:poss'), ("'s", 6, 'case'), ('bone', 4, 'obj'), ('.', 4, 'punct')]
     ```
 
-The head is the number of a word in the sentence starting from 1, and the root has 0. The methods of the parser are on the [Parser](parser.md) page, and the [ensyntax command](cli.md) parses files and streams into CoNLL-U:
+The head is the number of a word in the sentence starting from 1, and the root has 0; the word with this number is `word.sentence.words[word.head - 1]`. The methods of the parser are on the [Parser](parser.md) page, and the [ensyntax command](cli.md) parses files and streams into CoNLL-U:
 
 ``` bash
 ensyntax text.txt > parsed.conllu

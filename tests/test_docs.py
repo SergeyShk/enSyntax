@@ -67,6 +67,14 @@ def test_command_examples():
         assert (done.stderr or done.stdout).strip() == result.strip(), command
 
 
+def test_readme_example():
+    # The output of the example is in its last comments
+    readme = (DOCS.parent / "README.md").read_text(encoding="utf-8")
+    (example,) = re.findall(r"```python\n(.*?)```", readme, re.S)
+    code, _, result = example.partition("\n# ")
+    assert run(code, {}) == "".join(f"{line}\n" for line in result.rstrip().split("\n# "))
+
+
 def docstrings():
     cls = _ensyntax.Parser
     yield pytest.param(cls.__doc__, id="Parser")

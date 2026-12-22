@@ -532,7 +532,7 @@ class Command:
                 try:
                     anyseg.read_conllu(_join([block]))
                 except ValueError as found:
-                    _, earlier = _locate([block], found)
+                    earlier = _located(block, found)
                     error = earlier if earlier.line < error.line else error
                 self._skip(block, error, failed)
                 continue
@@ -556,7 +556,7 @@ class Command:
                 except ValueError as error:
                     self._run(good, failed)
                     good = []
-                    self._skip(block, _locate([block], error)[1], failed)
+                    self._skip(block, _located(block, error), failed)
                 else:
                     good.append(block)
             self._run(good, failed)
@@ -611,22 +611,16 @@ def _unparsed(line: str) -> str:
     return "\t".join(fields)
 
 
-def _locate(blocks: list[Block], error: ValueError) -> tuple[int, InputError]:
-    """An error of reading CoNLL-U by anySeg: the number of the sentence and the error with the
-    number of its line in the file"""
+def _located(block: Block, error: ValueError) -> InputError:
+    """An error of reading the CoNLL-U of a sentence by anySeg with the number of its line in the
+    file"""
     match = CONLLU_ERROR.fullmatch(str(error))
-    line = int(match[1]) if match else 1
-    index, first = 0, 1
-    while index + 1 < len(blocks) and first + len(blocks[index].lines) < line:
-        first += len(blocks[index].lines) + 1
-        index += 1
-    message = match[2] if match else str(error)
+    if match is None:
+        return InputError(block.start, str(error))
     # anySeg puts an error of a whole sentence on the blank line after it: the number is its first
     # line
-    offset = line - first
-    if offset >= len(blocks[index].lines):
-        offset = 0
-    return index, InputError(blocks[index].start + offset, message)
+    offset = int(match[1]) - 1
+    return InputError(block.start + (offset if offset < len(block.lines) else 0), match[2])
 
 
 def run(args: Sequence[str], stdin: _Raw | None, stdout: BinaryIO | None, stderr: TextIO) -> int:

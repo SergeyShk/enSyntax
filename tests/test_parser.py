@@ -3,9 +3,11 @@ import os
 import pickle
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
+import time
 import weakref
 import zlib
 from pathlib import Path
@@ -69,6 +71,7 @@ def test_parse(parser):
         (3, "punct"),
     ]
     assert all(deprel in parser.relations for _, deprel in relations)
+    assert len(parser.relations) == len(set(parser.relations)) == 51
 
 
 def test_parse_empty_and_unknown_feats(parser):
@@ -131,8 +134,28 @@ def test_root_relation_only_at_root(parser):
         )
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("John's mother's house is old.", [1, 3]),
+        ("My sister's friend's car broke down.", [2, 4]),
+        ("I met my boss's brother's wife's lawyer.", [4, 6, 8]),
+        ("We talked about the owner's mother's doctor's house yesterday.", [5, 7, 9]),
+        ("I saw Ms. Lee's friend's dog's house yesterday.", [4, 6, 8]),
+        ("The dog's bone and the cat's toy are here.", [2, 7]),
+    ],
+)
+def test_possessive_chain(parser, text, expected):
+    document, probs = parser.parse_text(text, probs=True)
+    markers = [word for word in document.words if word.form == "'s"]
+    assert [word.head for word in markers] == expected
+    assert {word.deprel for word in markers} == {"case"}
+    assert all(0 < probs[word.index][0] <= 1 for word in markers)
+    assert is_tree(sentence_relations(document)[0])
+
+
 def test_long_sentence(parser):
-    # A sentence longer than 256 words: the head is looked for in a window, the time grows linearly
+    # A sentence longer than 160 words: the head is looked for in a window, the time grows linearly
     words = ["the", "girl", "reads", "a", "book", "and", "the", "boy", "eats", "bread"] * 400
     upos = ["DET", "NOUN", "VERB", "DET", "NOUN", "CCONJ", "DET", "NOUN", "VERB", "NOUN"] * 400
     relations = parser.parse(words, upos, [None] * 4000)
@@ -651,6 +674,17 @@ def test_changed_model_file_is_reloaded(tmp_path):
     assert first.parse(WORDS, UPOS, FEATS)
 
 
+def test_model_file_is_read_once(tmp_path):
+    # Parsers of one unchanged file share the model, and the last model is kept without parsers too
+    model = tmp_path / "model.bin"
+    shutil.copyfile(MODEL, model)
+    state = model.stat()
+    expected = Parser(model).parse(WORDS, UPOS, FEATS)
+    model.write_bytes(bytes(state.st_size))
+    os.utime(model, ns=(state.st_atime_ns, state.st_mtime_ns))
+    assert Parser(model).parse(WORDS, UPOS, FEATS) == expected
+
+
 @pytest.mark.parametrize(
     ("path", "error", "message"),
     [
@@ -754,6 +788,8 @@ def test_pickle_and_copy(tmp_path, parser):
     shutil.copyfile(MODEL, model)
     custom = pickle.loads(pickle.dumps(Parser(model)))
     assert custom.path == model
+    # The path is saved as a string: Path of Python 3.13 is not read by the other versions
+    assert custom.__reduce__() == (Parser, (str(model),))
 
 
 def test_threads(parser):
@@ -769,3 +805,20 @@ def test_threads(parser):
     for thread in threads:
         thread.join()
     assert len(results) == 400 and all(results)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no SIGINT to the own process")
+def test_parse_many_is_interrupted(parser):
+    # Ctrl+C stops parsing between the chunks of sentences, long before all of them are parsed
+    sentences = [(WORDS * 5, UPOS * 5, FEATS * 5)] * 20_000
+    timer = threading.Timer(0.5, os.kill, (os.getpid(), signal.SIGINT))
+    # A shell starts background processes with SIGINT ignored
+    previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        start = time.monotonic()
+        timer.start()
+        with pytest.raises(KeyboardInterrupt):
+            parser.parse_many(sentences)
+        assert time.monotonic() - start < 5
+    finally:
+        signal.signal(signal.SIGINT, previous)

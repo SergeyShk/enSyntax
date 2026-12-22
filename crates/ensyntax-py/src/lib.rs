@@ -708,7 +708,9 @@ impl Parser {
         slf: &Bound<'py, Self>,
     ) -> PyResult<(Bound<'py, PyAny>, Bound<'py, PyTuple>)> {
         let py = slf.py();
-        let args = PyTuple::new(py, [slf.get().path.clone().into_bound_py_any(py)?])?;
+        // A string: Path of Python 3.13 is not read by the other versions
+        let path = slf.get().path.as_deref().map(Path::as_os_str);
+        let args = PyTuple::new(py, [path.into_bound_py_any(py)?])?;
         Ok((slf.get_type().into_any(), args))
     }
 
@@ -764,7 +766,7 @@ impl Parser {
     /// Returns:
     ///     list[tuple[int, str]]: The number of the head (0 for the root) and the relation of every
     ///         word; with probs, quadruples: also the probability of the head among all the words
-    ///         of the sentence and the root (in sentences longer than 256 words, among 64 words on
+    ///         of the sentence and the root (in sentences longer than 160 words, among 32 words on
     ///         each side, the root and the head given by the assembly of the tree) and the
     ///         probability of the relation with this head among the relations except root (1 for
     ///         root, which a rule gives to the word with head 0)

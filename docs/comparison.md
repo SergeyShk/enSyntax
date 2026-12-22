@@ -24,7 +24,7 @@ Every system splits the text into sentences, tokens and words itself, as it work
 
 | System | EWT | GUM | PUD | GENTLE |
 | :----- | --: | --: | --: | -----: |
-| enSyntax | 86.89 / 84.42 | 88.46 / 85.87 | 87.05 / 84.57 | 77.99 / 73.27 |
+| enSyntax | 86.89 / 84.42 | 88.46 / 85.87 | 87.05 / 84.57 | 77.98 / 73.26 |
 | spaCy en_core_web_sm | 79.76 / 76.07 | 84.03 / 80.16 | 84.37 / 81.20 | 74.00 / 68.31 |
 | spaCy en_core_web_md | 79.92 / 76.37 | 83.92 / 80.24 | 84.58 / 81.39 | 73.84 / 68.31 |
 | spaCy en_core_web_lg | 80.33 / 76.86 | 84.36 / 80.69 | 84.59 / 81.60 | 73.70 / 68.41 |

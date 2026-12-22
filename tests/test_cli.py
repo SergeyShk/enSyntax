@@ -232,6 +232,17 @@ def test_long_line(parser):
     assert out == parser.parse_text(text).to_conllu()
 
 
+@pytest.mark.parametrize("char", ["\u00e9", "\u2019", "\U0001f600"])
+def test_long_line_cut_inside_character(char):
+    # A long line is cut at the bounds of characters of two, three and four bytes
+    size = len(char.encode())
+    for shift in range(size):
+        data = (char + "a" * shift + char * (2 * command.CHUNK // size)).encode()
+        source = command.Input(io.BytesIO(data), lambda: None)
+        assert b"".join(iter(source.read, b"")) == data
+        assert source.invalid is None
+
+
 def test_non_blocking_input():
     # "No data yet" is an error of reading, not the end of the input
     stdout, stderr = io.BytesIO(), io.StringIO()
@@ -476,6 +487,14 @@ def test_encoding(tmp_path):
         "ensyntax: -: line 7: not UTF-8, the wrong bytes are replaced with U+FFFD\n",
     )
     assert "Caf�" in out
+    # A line with wrong bytes in a later chunk of a file with UTF-8 at the start
+    text = ("The café opens.\n\n" + "The cat sleeps.\n\n" * 4500).encode()
+    code, out, err = call(data=text + b"\xff\n\nThe cat sleeps.\n")
+    assert (code, len(sentence_ids(out))) == (1, 4503)
+    assert err == "ensyntax: -: line 9003: not UTF-8, the wrong bytes are replaced with U+FFFD\n"
+    # A BOM at the start of the input is not a part of its first line
+    parsed = call("-i", "conllu", data=TAGGED.encode())[1]
+    assert call("-i", "conllu", data=("\ufeff" + TAGGED).encode()) == (0, parsed, "")
     # A BOM inside joined input is an error of its sentence, also after a wrong one
     assert call("-i", "conllu", data=(TAGGED + "\ufeff" + TAGGED).encode())[0::2] == (
         1,
@@ -488,7 +507,7 @@ def test_encoding(tmp_path):
     )
 
 
-def test_files(tmp_path):
+def test_files(tmp_path, monkeypatch):
     path = tmp_path / "text.txt"
     path.write_text(TEXT, encoding="utf-8")
     code, out, err = call(str(tmp_path / "missing.txt"), str(tmp_path), str(path))
@@ -501,7 +520,8 @@ def test_files(tmp_path):
     # After "--" a name with a dash is a file
     dashed = tmp_path / "-text.txt"
     dashed.write_text(TEXT, encoding="utf-8")
-    code, out, _ = call("--", str(dashed), data=b"")
+    monkeypatch.chdir(tmp_path)
+    code, out, _ = call("--", "-text.txt")
     assert code == 0 and sentence_ids(out) == [1, 2, 3]
     assert call("-", data=TEXT.encode())[1] == out
 
@@ -813,11 +833,11 @@ def test_messages_in_utf8(tmp_path, monkeypatch):
     # stream of Python
     raw = io.BytesIO()
     monkeypatch.setattr(sys, "stderr", io.TextIOWrapper(raw, encoding="ascii"))
-    monkeypatch.setattr(sys, "argv", ["ensyntax", str(tmp_path / "missing.txt")])
+    monkeypatch.setattr(sys, "argv", ["ensyntax", str(tmp_path / "café.txt")])
     with pytest.raises(SystemExit) as exit_info:
         command.main()
     assert exit_info.value.code == 1
-    assert raw.getvalue().decode() == f"ensyntax: {tmp_path / 'missing.txt'}: no such file\n"
+    assert raw.getvalue().decode() == f"ensyntax: {tmp_path / 'café.txt'}: no such file\n"
     # The wrapper does not close the stream of errors of Python
     sys.stderr.write("open")
 
