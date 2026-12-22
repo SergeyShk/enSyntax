@@ -810,8 +810,13 @@ def test_parse_many_is_interrupted(parser):
     # Ctrl+C stops parsing between the chunks of sentences, long before all of them are parsed
     sentences = [(WORDS * 5, UPOS * 5, FEATS * 5)] * 20_000
     timer = threading.Timer(0.5, os.kill, (os.getpid(), signal.SIGINT))
-    start = time.monotonic()
-    timer.start()
-    with pytest.raises(KeyboardInterrupt):
-        parser.parse_many(sentences)
-    assert time.monotonic() - start < 5
+    # A shell starts background processes with SIGINT ignored
+    previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+    try:
+        start = time.monotonic()
+        timer.start()
+        with pytest.raises(KeyboardInterrupt):
+            parser.parse_many(sentences)
+        assert time.monotonic() - start < 5
+    finally:
+        signal.signal(signal.SIGINT, previous)
