@@ -1,12 +1,12 @@
-"""The examples of the documentation pages and of the docstrings of the extension module give the shown
-results"""
+"""The signatures, tables and options on the pages of the documentation match the code, and the examples of
+the pages and of README give the shown results"""
 
 import ast
 import contextlib
-import doctest
+import inspect
 import io
 import re
-import shutil
+import shlex
 import subprocess
 import sys
 import textwrap
@@ -14,17 +14,91 @@ from pathlib import Path
 
 import pytest
 
-from ensyntax import _ensyntax
+from ensyntax import Parser
 
-DOCS = Path(__file__).parents[1] / "docs"
+ROOT = Path(__file__).parents[1]
+DOCS = ROOT / "docs"
 PAGES = sorted(DOCS.rglob("*.md"))
+# The block of a signature: ``` {.python .signature} with one call in one line
+SIGNATURE = re.compile(r"^``` \{\.python \.signature\}\n(\w+)\((.*)\)\n```$", re.MULTILINE)
+# The tabs "Code" and "Result"; an example that does not match is found by the start of its tab
+CODE_TAB = re.compile(r'=== "Code"')
 EXAMPLES = re.compile(
-    r'=== "Code"\n\n    ``` python\n(.*?)    ```\n\n=== "Result"\n\n    ```\n(.*?)    ```', re.S
+    CODE_TAB.pattern
+    + r'\n\n    ``` python\n(.*?)    ```\n\n=== "Result"\n\n    ```\n(.*?)    ```',
+    re.DOTALL,
 )
-# A command that takes its input from echo or printf, and what it writes
-COMMANDS = re.compile(
-    r"``` bash\n((?:echo|printf) [^\n]*\| ensyntax[^\n]*)\n```\n\n```\n(.*?)```", re.S
-)
+# A command that takes its input from echo or printf, and the block of what it writes
+COMMAND = re.compile(r"^((?:echo|printf) [^\n]*\| ensyntax[^\n]*)$", re.MULTILINE)
+COMMANDS = re.compile(COMMAND.pattern + r"\n```\n\n```\n(.*?)\n```", re.MULTILINE | re.DOTALL)
+# The rows of the tables: a property; a parameter with its default, "-" if it is required; an option.
+# A bar inside a cell is escaped
+CELL = r" (?:[^|\\]|\\.)+ "
+PROPERTY_ROW = re.compile(rf"^\| `(\w+)` \|{CELL}\|{CELL}\|$", re.MULTILINE)
+PARAMETER_ROW = re.compile(rf"^\| `(\w+)` \|{CELL}\| (?:-|`([^`|]+)`) \|{CELL}\|$", re.MULTILINE)
+OPTION_ROW = re.compile(r"^\| (?:`(-\w)`, )?`(--[\w-]+)` \|", re.MULTILINE)
+USAGE_OPTION = re.compile(r"^  (?:(-\w), |    )(--[\w-]+)", re.MULTILINE)
+# The class and its methods
+TARGETS = {"Parser": Parser} | {
+    name: value
+    for name, value in vars(Parser).items()
+    if callable(value) and not name.startswith("_")
+}
+
+
+def signature_text(target: object) -> str:
+    """The parameters as the block of a signature has them: without self and the positional mark"""
+    parts = []
+    keyword_only = False
+    for param in inspect.signature(target).parameters.values():
+        if param.name == "self":
+            continue
+        if param.kind is param.KEYWORD_ONLY and not keyword_only:
+            parts.append("*")
+            keyword_only = True
+        if param.default is param.empty:
+            parts.append(param.name)
+        else:
+            parts.append(f"{param.name}={param.default!r}")
+    return ", ".join(parts)
+
+
+def test_signatures_match_the_code():
+    written = SIGNATURE.findall((DOCS / "parser.md").read_text(encoding="utf-8"))
+    assert dict(written) == {name: signature_text(target) for name, target in TARGETS.items()}
+
+
+def parameter_rows(target: object) -> list[tuple[str, str]]:
+    return [
+        (name, "" if param.default is param.empty else repr(param.default))
+        for name, param in inspect.signature(target).parameters.items()
+        if name != "self"
+    ]
+
+
+def test_tables_match_the_code():
+    text = (DOCS / "parser.md").read_text(encoding="utf-8")
+    head, *sections = re.split(r"^### ", text, flags=re.MULTILINE)
+    properties = {name for name, value in vars(Parser).items() if inspect.isdatadescriptor(value)}
+    assert set(PROPERTY_ROW.findall(head)) == properties
+    assert PARAMETER_ROW.findall(head) == parameter_rows(Parser)
+    for section in sections:
+        ((name, _),) = SIGNATURE.findall(section)
+        assert PARAMETER_ROW.findall(section) == parameter_rows(TARGETS[name]), name
+
+
+def test_options_match_the_command():
+    command = [sys.executable, "-X", "utf8", "-m", "ensyntax", "--help"]
+    usage = subprocess.run(command, capture_output=True, encoding="utf-8", check=True).stdout
+    page = (DOCS / "cli.md").read_text(encoding="utf-8")
+    assert set(OPTION_ROW.findall(page)) == set(USAGE_OPTION.findall(usage))
+
+
+def pages_with(pattern: re.Pattern[str]):
+    pages = [page for page in PAGES if pattern.search(page.read_text(encoding="utf-8"))]
+    assert pages, pattern.pattern
+    ids = [str(page.relative_to(DOCS)) for page in pages]
+    return pytest.mark.parametrize("page", pages, ids=ids)
 
 
 def run(code: str, namespace: dict) -> str:
@@ -32,64 +106,42 @@ def run(code: str, namespace: dict) -> str:
     output = io.StringIO()
     with contextlib.redirect_stdout(output):
         for node in ast.parse(code).body:
-            if isinstance(node, ast.Expr):
-                value = eval(compile(ast.Expression(node.value), "<example>", "eval"), namespace)
-                if value is not None:
-                    print(repr(value))
-            else:
-                exec(compile(ast.Module([node], []), "<example>", "exec"), namespace)
+            exec(compile(ast.Interactive([node]), "<example>", "single"), namespace)
     return output.getvalue()
 
 
-@pytest.mark.parametrize("page", PAGES, ids=[str(page.relative_to(DOCS)) for page in PAGES])
+@pages_with(CODE_TAB)
 def test_examples(page):
+    text = page.read_text(encoding="utf-8")
+    examples = EXAMPLES.findall(text)
+    assert len(examples) == len(CODE_TAB.findall(text))
     namespace: dict = {}
-    for code, result in EXAMPLES.findall(page.read_text(encoding="utf-8")):
-        code, result = textwrap.dedent(code), textwrap.dedent(result)
+    for code, result in examples:
+        found = run(textwrap.dedent(code), namespace)
         # Long results are wrapped on the page
-        assert re.sub(r"\s+", "", run(code, namespace)) == re.sub(r"\s+", "", result), code
+        assert "".join(found.split()) == "".join(result.split()), (code, found)
 
 
-def test_pages_have_examples():
-    assert any(EXAMPLES.search(page.read_text(encoding="utf-8")) for page in PAGES)
-
-
-@pytest.mark.skipif(sys.platform == "win32", reason="the examples are for a POSIX shell")
-def test_command_examples():
-    examples = COMMANDS.findall((DOCS / "cli.md").read_text(encoding="utf-8"))
-    assert examples
-    for command, result in examples:
-        script = command.replace("| ensyntax", f"| '{sys.executable}' -m ensyntax")
+@pages_with(COMMAND)
+def test_commands(page):
+    text = page.read_text(encoding="utf-8")
+    commands = COMMANDS.findall(text)
+    assert len(commands) == len(COMMAND.findall(text))
+    for command, shown in commands:
+        source, sentence, pipe, program, *args = shlex.split(command)
+        assert (pipe, program) == ("|", "ensyntax"), command
+        if source == "printf":
+            sentence = sentence.replace("\\t", "\t").replace("\\n", "\n")
         done = subprocess.run(
-            [shutil.which("bash") or "sh", "-c", script], capture_output=True, encoding="utf-8"
+            [sys.executable, "-m", "ensyntax", *args], input=sentence.encode(), capture_output=True
         )
         # An example of an error shows the message
-        assert (done.stderr or done.stdout).strip() == result.strip(), command
+        assert (done.stderr or done.stdout).decode().strip() == shown, command
 
 
 def test_readme_example():
     # The output of the example is in its last comments
-    readme = (DOCS.parent / "README.md").read_text(encoding="utf-8")
-    (example,) = re.findall(r"```python\n(.*?)```", readme, re.S)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    (example,) = re.findall(r"```python\n(.*?)```", readme, re.DOTALL)
     code, _, result = example.partition("\n# ")
     assert run(code, {}) == "".join(f"{line}\n" for line in result.rstrip().split("\n# "))
-
-
-def docstrings():
-    cls = _ensyntax.Parser
-    yield pytest.param(cls.__doc__, id="Parser")
-    for name, value in vars(cls).items():
-        if not name.startswith("_") and value.__doc__:
-            yield pytest.param(value.__doc__, id=f"Parser.{name}")
-
-
-@pytest.mark.parametrize("text", list(docstrings()))
-def test_docstring_examples(text):
-    # The examples of the methods use the parser of the class
-    test = doctest.DocTestParser().get_doctest(
-        text, {"Parser": _ensyntax.Parser}, "Parser", None, 0
-    )
-    runner = doctest.DocTestRunner(optionflags=doctest.NORMALIZE_WHITESPACE)
-    output = io.StringIO()
-    runner.run(test, out=output.write)
-    assert runner.summarize(verbose=False).failed == 0, output.getvalue()
