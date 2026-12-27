@@ -8,8 +8,8 @@ use std::time::SystemTime;
 
 use pyo3::exceptions::{PyOSError, PyOverflowError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::{PyDict, PyList, PyMapping, PyString, PyTuple};
-use pyo3::{IntoPyObjectExt, intern};
+use pyo3::types::{PyBool, PyDict, PyList, PyMapping, PyString, PyTuple};
+use pyo3::{IntoPyObjectExt, PyTypeInfo};
 
 /// The model of the package: the weights `data/en-syntax.bin` (CC BY-SA 4.0, LICENSE-MODEL.txt)
 /// are embedded in the module
@@ -123,7 +123,9 @@ fn model_path(path: &Bound<'_, PyAny>) -> PyResult<PathBuf> {
             value,
         )
     };
-    let text = match (py.import(intern!(py, "os"))?).call_method1(intern!(py, "fspath"), (path,)) {
+    let text = match (py.import(PyString::intern(py, "os"))?)
+        .call_method1(PyString::intern(py, "fspath"), (path,))
+    {
         Ok(text) => text,
         Err(err) if err.is_instance_of::<PyTypeError>(py) => return Err(wrong(path)),
         Err(err) => return Err(err),
@@ -401,9 +403,9 @@ fn parse_all<'p>(
 fn is_document(value: &Bound<'_, PyAny>) -> PyResult<bool> {
     let py = value.py();
     for name in [
-        intern!(py, "column"),
-        intern!(py, "sentences"),
-        intern!(py, "set_columns"),
+        &PyString::intern(py, "column"),
+        &PyString::intern(py, "sentences"),
+        &PyString::intern(py, "set_columns"),
     ] {
         if !value.hasattr(name)? {
             return Ok(false);
@@ -530,15 +532,15 @@ impl Parser {
                 "Expected an anySeg document, not a string: parse_text parses text",
             ));
         }
-        if !document.hasattr(intern!(py, "column"))?
-            || !document.hasattr(intern!(py, "set_columns"))?
+        if !document.hasattr(PyString::intern(py, "column"))?
+            || !document.hasattr(PyString::intern(py, "set_columns"))?
         {
             return Err(type_error(
                 "Expected an anySeg document or an object with column, sentences and set_columns",
                 document,
             ));
         }
-        let column = |name: &str| document.call_method1(intern!(py, "column"), (name,));
+        let column = |name: &str| document.call_method1(PyString::intern(py, "column"), (name,));
         let forms = strings(&column("form")?, "form", None, None)?;
         // The column is read once: column may return a generator
         let upos = strings(&column("upos")?, "upos", Some(""), None)?;
@@ -581,18 +583,18 @@ impl Parser {
         };
         let mut sentences = Vec::new();
         let mut next = 0;
-        let all = document.getattr(intern!(py, "sentences"))?;
+        let all = document.getattr(PyString::intern(py, "sentences"))?;
         let all = (all.try_iter())
             .map_err(|_| type_error("The sentences of the document must be a collection", &all))?;
         for sentence in all {
-            let words = sentence?.getattr(intern!(py, "words"))?;
+            let words = sentence?.getattr(PyString::intern(py, "words"))?;
             let words = words
                 .try_iter()
                 .map_err(|_| type_error("The words of a sentence must be a collection", &words))?;
             let (mut start, mut count) = (next, 0);
             for word in words {
                 if count == 0 {
-                    let index = word?.getattr(intern!(py, "index"))?;
+                    let index = word?.getattr(PyString::intern(py, "index"))?;
                     // An integer out of range is a number beyond the document, not a type error
                     start = match index.extract::<isize>() {
                         Ok(index) => usize::try_from(index).map_err(|_| unordered())?,
@@ -640,7 +642,7 @@ impl Parser {
         let columns = PyDict::new(py);
         columns.set_item("head", heads)?;
         columns.set_item("deprel", deprels)?;
-        document.call_method(intern!(py, "set_columns"), (), Some(&columns))?;
+        document.call_method(PyString::intern(py, "set_columns"), (), Some(&columns))?;
         probs.then(|| PyList::new(py, found)).transpose()
     }
 }
@@ -669,12 +671,20 @@ impl Parser {
         })
     }
 
-    /// Parsers are equal if their model comes from one file (or both are the model of the package)
-    fn __eq__(&self, other: PyRef<'_, Self>) -> bool {
-        match (&self.key, &other.key) {
+    /// Parsers are equal if their model comes from one file (or both are the model of the package).
+    /// The type is checked here: PyO3 would make an error of it, and the first one takes a cell (see
+    /// `_ensyntax`)
+    fn __eq__(&self, other: &Bound<'_, PyAny>) -> Py<PyAny> {
+        let py = other.py();
+        let Ok(other) = other.cast::<Self>() else {
+            return py.NotImplemented();
+        };
+        let other = other.get();
+        let equal = match (&self.key, &other.key) {
             (Some(key), Some(other)) => key == other,
             _ => self.path == other.path,
-        }
+        };
+        PyBool::new(py, equal).to_owned().into_any().unbind()
     }
 
     fn __hash__(&self) -> u64 {
@@ -708,7 +718,7 @@ impl Parser {
         slf: &Bound<'py, Self>,
     ) -> PyResult<(Bound<'py, PyAny>, Bound<'py, PyTuple>)> {
         let py = slf.py();
-        // A string: Path of Python 3.13 is not read by the other versions
+        // A string: Path of Python 3.13 is not read by earlier versions
         let path = slf.get().path.as_deref().map(Path::as_os_str);
         let args = PyTuple::new(py, [path.into_bound_py_any(py)?])?;
         Ok((slf.get_type().into_any(), args))
@@ -716,8 +726,12 @@ impl Parser {
 
     /// The absolute path to the model file; None - the model of the package
     #[getter]
-    fn path(&self) -> Option<PathBuf> {
-        self.path.clone()
+    fn path<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        let to_python = |path: &PathBuf| {
+            py.import("pathlib")?
+                .call_method1("Path", (path.as_os_str(),))
+        };
+        self.path.as_ref().map(to_python).transpose()
     }
 
     /// The relations the model gives
@@ -950,7 +964,7 @@ impl Parser {
     ///     TypeError: If the text is not a string, the segmenter has no segment, segment does not
     ///         return a document, the analyzer has no annotate, annotate returns something else
     ///         than a document or None, or probs is not a bool
-    ///     ValueError: If the analyzer did not give the words their parts of speech
+    ///     ValueError: If the analyzer did not give every word a part of speech
     ///
     /// Example:
     ///     >>> document = Parser().parse_text("Cats don't bark.")
@@ -1001,14 +1015,14 @@ impl Parser {
             Some(analyzer) => analyzer,
             None => default_analyzer(py)?,
         };
-        let document = segmenter.call_method1(intern!(py, "segment"), (text,))?;
+        let document = segmenter.call_method1(PyString::intern(py, "segment"), (text,))?;
         if !is_document(&document)? {
             return Err(type_error(
                 "segmenter: segment must return an anySeg document",
                 &document,
             ));
         }
-        let annotated = analyzer.call_method1(intern!(py, "annotate"), (&document,))?;
+        let annotated = analyzer.call_method1(PyString::intern(py, "annotate"), (&document,))?;
         let document = if annotated.is_none() {
             document
         } else if is_document(&annotated)? {
@@ -1028,6 +1042,12 @@ impl Parser {
 
 #[pymodule(gil_used = false)]
 fn _ensyntax(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    // PyO3 keeps the length function of iterators and the type Mapping in cells that their first use
+    // takes without the GIL: a process forked at that moment would wait for them forever. They are
+    // taken here, on import, and `intern!` and `PathBuf` in the results of methods, which have such
+    // cells too, are not used
+    PyTuple::empty(m.py()).try_iter()?.size_hint();
+    PyMapping::type_object(m.py());
     m.add("__version__", package_version())?;
     m.add_class::<Parser>()?;
     Ok(())

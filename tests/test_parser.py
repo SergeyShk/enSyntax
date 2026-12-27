@@ -788,7 +788,7 @@ def test_pickle_and_copy(tmp_path, parser):
     shutil.copyfile(MODEL, model)
     custom = pickle.loads(pickle.dumps(Parser(model)))
     assert custom.path == model
-    # The path is saved as a string: Path of Python 3.13 is not read by the other versions
+    # The path is saved as a string: Path of Python 3.13 is not read by earlier versions
     assert custom.__reduce__() == (Parser, (str(model),))
 
 
@@ -822,3 +822,55 @@ def test_parse_many_is_interrupted(parser):
         assert time.monotonic() - start < 5
     finally:
         signal.signal(signal.SIGINT, previous)
+
+
+FORK_AT_FIRST_USE = """
+import os, pathlib, sys, threading, time, types  # pathlib: its first import takes a lock
+import anyseg, enmorph, ensyntax
+
+parser = ensyntax.Parser()
+documents = [anyseg.Segmenter("en").segment("The girl reads.") for _ in range(51)]
+analyzer = enmorph.Analyzer()
+for document in documents:
+    assert analyzer.annotate(document) is document
+
+def parse():
+    feats = ["_", types.MappingProxyType({"A": "B"})]
+    parser.parse_many([(iter(["Thanks", "!"]), ["INTJ", "PUNCT"], feats)])
+
+def annotate():
+    parser.annotate(documents.pop())
+
+work = globals()[sys.argv[1]]
+sys.setswitchinterval(1e-6)
+thread = threading.Thread(target=work)
+thread.start()
+children = []
+while thread.is_alive() and len(children) < 50:
+    pid = os.fork()
+    if pid == 0:
+        work()
+        os._exit(0)
+    children.append(pid)
+failed = 0
+deadline = time.monotonic() + 10
+while children and time.monotonic() < deadline:
+    for child in children[:]:
+        pid, status = os.waitpid(child, os.WNOHANG)
+        if pid:
+            children.remove(child)
+            failed += status != 0
+    time.sleep(0.001)
+for pid in children:
+    os.kill(pid, 9)
+sys.exit(f"{len(children)} hang, {failed} failed" if children or failed else 0)
+"""
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="no fork")
+@pytest.mark.parametrize("work", ["parse", "annotate"])
+def test_fork_while_a_thread_works_for_the_first_time(work):
+    # What a process makes once is made anew only in a new process
+    command = [sys.executable, "-W", "ignore", "-c", FORK_AT_FIRST_USE, work]
+    for _ in range(5):
+        subprocess.run(command, check=True)

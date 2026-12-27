@@ -87,7 +87,7 @@ echo "I saw the girl with the telescope." | ensyntax --probs
 | :--- | :--- |
 | 0 | Success, including when the output is closed before the end (<code>ensyntax text.txt &#124; head</code>) |
 | 1 | An input file is missing, cannot be read or is not in UTF-8, a line is not in UTF-8 (it is parsed with U+FFFD), a CoNLL-U sentence is wrong or a part of speech is unknown (the sentence is written as it is); the other sentences and files are parsed |
-| 1 | The model cannot be read, the output file cannot be created or is an input file or the model file; nothing is parsed |
+| 1 | The model cannot be read, the output file cannot be created, the standard output is closed, or the output goes to an input file or the model file; nothing is parsed |
 | 1 | A write error; parsing stops |
 | 2 | Invalid options |
 
