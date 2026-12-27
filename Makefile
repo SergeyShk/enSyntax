@@ -51,8 +51,9 @@ format: deps ## Format the code
 	git ls-files -z '*.md' | xargs -0 uv run ruff format
 	cargo fmt --all
 
-mypy: deps ## Check the types with mypy
+mypy: deps ## Check the types with mypy and the stubs of the Rust module with stubtest
 	uv run mypy
+	uv run python -m mypy.stubtest $(PACKAGE)
 
 rust-lint: uv ## Check the Rust code with rustfmt and clippy
 ifeq ($(MODE), ci)
