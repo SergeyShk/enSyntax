@@ -31,8 +31,11 @@ EXAMPLES = re.compile(
 # A command that takes its input from echo or printf, and the block of what it writes
 COMMAND = re.compile(r"^((?:echo|printf) [^\n]*\| ensyntax[^\n]*)$", re.MULTILINE)
 COMMANDS = re.compile(COMMAND.pattern + r"\n```\n\n```\n(.*?)\n```", re.MULTILINE | re.DOTALL)
-# The first cell of the rows of the tables: a parameter or a property; the options of the command
-ROW = re.compile(r"^\| `(\w+)` \|", re.MULTILINE)
+# The rows of the tables: a property; a parameter with its default, "-" if it is required; an option.
+# A bar inside a cell is escaped
+CELL = r" (?:[^|\\]|\\.)+ "
+PROPERTY_ROW = re.compile(rf"^\| `(\w+)` \|{CELL}\|{CELL}\|$", re.MULTILINE)
+PARAMETER_ROW = re.compile(rf"^\| `(\w+)` \|{CELL}\| (?:-|`([^`|]+)`) \|{CELL}\|$", re.MULTILINE)
 OPTION_ROW = re.compile(r"^\| (?:`(-\w)`, )?`(--[\w-]+)` \|", re.MULTILINE)
 USAGE_OPTION = re.compile(r"^  (?:(-\w), |    )(--[\w-]+)", re.MULTILINE)
 # The class and its methods
@@ -65,17 +68,23 @@ def test_signatures_match_the_code():
     assert dict(written) == {name: signature_text(target) for name, target in TARGETS.items()}
 
 
+def parameter_rows(target: object) -> list[tuple[str, str]]:
+    return [
+        (name, "" if param.default is param.empty else repr(param.default))
+        for name, param in inspect.signature(target).parameters.items()
+        if name != "self"
+    ]
+
+
 def test_tables_match_the_code():
     text = (DOCS / "parser.md").read_text(encoding="utf-8")
     head, *sections = re.split(r"^### ", text, flags=re.MULTILINE)
-    properties = [name for name, value in vars(Parser).items() if inspect.isdatadescriptor(value)]
-    # `path` is both a parameter and a property
-    expected = [*inspect.signature(Parser).parameters, *properties]
-    assert sorted(ROW.findall(head)) == sorted(expected)
+    properties = {name for name, value in vars(Parser).items() if inspect.isdatadescriptor(value)}
+    assert set(PROPERTY_ROW.findall(head)) == properties
+    assert PARAMETER_ROW.findall(head) == parameter_rows(Parser)
     for section in sections:
         ((name, _),) = SIGNATURE.findall(section)
-        _, *parameters = inspect.signature(TARGETS[name]).parameters
-        assert ROW.findall(section) == parameters, name
+        assert PARAMETER_ROW.findall(section) == parameter_rows(TARGETS[name]), name
 
 
 def test_options_match_the_command():
@@ -87,6 +96,7 @@ def test_options_match_the_command():
 
 def pages_with(pattern: re.Pattern[str]):
     pages = [page for page in PAGES if pattern.search(page.read_text(encoding="utf-8"))]
+    assert pages, pattern.pattern
     ids = [str(page.relative_to(DOCS)) for page in pages]
     return pytest.mark.parametrize("page", pages, ids=ids)
 
